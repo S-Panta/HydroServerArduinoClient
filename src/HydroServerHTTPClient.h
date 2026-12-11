@@ -98,19 +98,23 @@ public:
   /**
    * @brief Posts several observations with the same timestamp.
    *
-   * Sends one request per observation. A failed post doesn't stop the rest,
-   * but this doesn't tell you which ones failed. If you need to know, call
-   * publishObservation() in a loop instead.
+   * Sends one request per observation. A failed post doesn't stop the rest.
    *
    * @param observations Array of pointers to the observations to send.
    * @param size Number of entries in @p observations.
    * @param phenomenonTime Timestamp used for all of them.
+   * @return true if every observation was posted successfully, false if any
+   * failed.
    */
-  void publishAll(Observation **observations, uint8_t size,
+  bool publishAll(Observation **observations, uint8_t size,
                   const char *phenomenonTime) {
+    uint8_t successCount = 0;
     for (uint8_t i = 0; i < size; i++) {
-      publishObservation(*observations[i], phenomenonTime);
+      if (publishObservation(*observations[i], phenomenonTime)) {
+        successCount++;
+      }
     }
+    return successCount == size;
   }
 
 private:

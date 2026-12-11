@@ -53,7 +53,15 @@ bool HydroServerMQTTClient::connectToBroker() {
   _mqttClient.setConnectionTimeout(_connectionTimeout * 1000UL);
   _mqttClient.setCleanSession(_cleanSession);
 
-  return _mqttClient.connect(_broker, _port);
+  bool connected = _mqttClient.connect(_broker, _port);
+  // #if defined(ARDUINO_AVR_ENVIRODIY_MAYFLY)
+  //   if(connected){
+  //     publishDeviceMetadata();
+  //     publishSensorMetadata();
+  //   }
+  // #endif
+
+  return connected;
 }
 
 bool HydroServerMQTTClient::connectToBroker(const char *broker, uint16_t port,
