@@ -67,7 +67,7 @@ bool HydroServerHTTPClient::publishObservation(const Observation &observation,
       ObservationPayload::serialize(observation, phenomenonTime);
   String path = "/api/sensorthings/v1.1/Observations";
   int statusCode = _sendRequest("POST", path, requestBody);
-  return statusCode == 200;
+  return statusCode == 201;
 }
 
 String HydroServerHTTPClient::getLastResponseBody() const {

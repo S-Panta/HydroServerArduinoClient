@@ -29,25 +29,16 @@
 #include <ArduinoJson.h>
 
 /**
- * @brief One sensor reading, ready to send.
- *
- * The struct keeps pointers to the strings you give it, not copies, so use
- * string literals or strings that last for the whole program (globals or
- * `static`).
- *
- * @code
- * Observation temperature("temperature", "<datastream-uuid>", "temp-sensor-1");
- * temperature.value = 21.7;
- * @endcode
+ * @brief A single sensor measurement to send to HydroServer.
  *
  * @ingroup observations
  */
 struct Observation {
-  /// What is measured, such as `"temperature"`. Last part of the MQTT topic.
+  // The variable name that's being measured. See ODM2 Vocabulary
   const char *observedProperty;
-  /// UUID of the HydroServer datastream this reading belongs to.
+  // datastream id from HydroServer
   const char *datastreamId;
-  /// Your name for the physical sensor. Third part of the MQTT topic.
+  // sensor id that's measuring the variable
   const char *sensorId;
   /// The reading itself. `NAN` until you set it.
   double value;
@@ -103,4 +94,5 @@ inline String serialize(const Observation &observation,
   return payload;
 }
 }; // namespace ObservationPayload
+
 #endif

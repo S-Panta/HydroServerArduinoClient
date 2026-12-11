@@ -1,20 +1,6 @@
 // ============================================================
 // http_post_hydroserver.ino
 //
-// Arduino Uno R4 WiFi: post a simulated temperature observation straight
-// to HydroServer's SensorThings API over HTTPS every 30 seconds.
-//
-// Hardware:  Arduino Uno R4 WiFi
-// Libraries: HydroServerArduinoClient, ArduinoHttpClient, ArduinoJson,
-//            NTPClient
-//
-// Before uploading:
-//   1. Create arduino_secrets.h next to this sketch with
-//        #define WIFI_SSID "your-network"
-//        #define WIFI_PASS "your-password"
-//        #define PLAYGROUND_API_KEY "your-hydroserver-api-key"
-//   2. Set DATASTREAM_ID to a datastream your API key can write to.
-//
 // For a local HydroServer over plain HTTP, use WiFiClient instead of
 // WiFiSSLClient, set SERVER_PORT to 80 and SERVER_HOST to the server's
 // hostname or IP address (not "localhost").
@@ -27,14 +13,19 @@
 #include <WiFiS3.h>
 #include <WiFiUdp.h>
 
-// ---- Configuration -------------------------------------------------------
-const char *SERVER_HOST = "playground.hydroserver.org"; // no https://
+const char *wifi = WIFI_SSID;
+const char *pass = WIFI_PASS;
+
+const char *apiKey = PLAYGROUND_API_KEY;
+
+const char *SERVER_HOST = "playground.hydroserver.org";
 const uint16_t SERVER_PORT = 443;
-const char *DATASTREAM_ID = "01a0025e-8eaf-72c9-9ce6-6d23f48fd4b2";
+// These datastream value comes from HydroServer
+const char *TEMPERATURE_DATASTREAM_ID = "01a26622-ce71-76c9-a22b-9db47ab1bdaa";
+const char *HUMIDITY_DATASTREAM_ID = "01a2662e-9322-7304-ae41-fa78256956b0";
 
-const unsigned long PUBLISH_INTERVAL_MS = 30000;
+const unsigned long PUBLISH_INTERVAL_MS = 15000;
 
-// ---- Objects -------------------------------------------------------------
 // Port 443 needs a TLS client
 WiFiSSLClient sslClient;
 HydroServerHTTPClient hsClient(sslClient, SERVER_HOST, SERVER_PORT,
@@ -43,11 +34,17 @@ HydroServerHTTPClient hsClient(sslClient, SERVER_HOST, SERVER_PORT,
 WiFiUDP ntpUDP;
 NTPClient timeClient(ntpUDP, "pool.ntp.org");
 
-Observation temperature = {"temperature", DATASTREAM_ID, "temp-sensor-1"};
+Observation temperature = {"temperature", TEMPERATURE_DATASTREAM_ID,
+                           "temp-sensor-1"};
+Observation humidity = {"humidity", HUMIDITY_DATASTREAM_ID, "humidity_sensor"};
+// make array of observation only when you have more than one observation being
+// measured at same timestamp
+Observation *observations[] = {&temperature, &humidity};
+const uint8_t OBSERVATION_COUNT =
+    sizeof(observations) / sizeof(observations[0]);
 
 unsigned long lastPublishMs = 0;
 
-// ---- Helpers -------------------------------------------------------------
 // Returns the RTC time as an ISO 8601 UTC string, e.g. 2026-09-23T18:30:00Z.
 const char *getISO8601Time() {
   RTCTime t;
@@ -62,7 +59,7 @@ const char *getISO8601Time() {
 void connectWiFi() {
   Serial.print("Connecting to Wi-Fi ");
   Serial.print(WIFI_SSID);
-  WiFi.begin(WIFI_SSID, WIFI_PASS);
+  WiFi.begin(wifi, pass);
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
     Serial.print(".");
@@ -87,6 +84,17 @@ void syncRTCFromNTP() {
   Serial.println(getISO8601Time());
 }
 
+// Catches a mistyped UUID or an API key without access before posting
+bool checkDatastream(const char *id) {
+  if (!hsClient.isDatastreamAvailable(id)) {
+    Serial.print("Datastream not found or not readable: ");
+    Serial.println(id);
+    Serial.println(hsClient.getLastResponseBody());
+    return false;
+  }
+  return true;
+}
+
 // ---- Sketch --------------------------------------------------------------
 void setup() {
   Serial.begin(115200);
@@ -97,13 +105,16 @@ void setup() {
   syncRTCFromNTP();
 
   // Catches a mistyped UUID or an API key without access before posting
-  if (!hsClient.isDatastreamAvailable(DATASTREAM_ID)) {
-    Serial.println("Datastream not found or not readable with this API key:");
-    Serial.println(hsClient.getLastResponseBody());
-    while (true) {
-    }
-  }
-  Serial.println("Datastream found, posting observations");
+  bool temperatureDatastreamAvailable =
+      checkDatastream(TEMPERATURE_DATASTREAM_ID);
+  bool humidityDatastreamAvailable = checkDatastream(HUMIDITY_DATASTREAM_ID);
+
+  // if (!temperatureDatastreamAvailable || !humidityDatastreamAvailable) {
+  //   Serial.println("Fix the datastream ID(s) above and re-upload.");
+  //   while (true) {
+  //   }
+  // }
+  Serial.println("Datastream found. Ready to post observations");
 }
 
 void loop() {
@@ -111,13 +122,27 @@ void loop() {
     lastPublishMs = millis();
 
     // Simulated reading: replace with your own sensor code
-    temperature.value = random(0, 3000) / 100.0;
-
+    temperature.value = random(1500, 3000) / 100.0;
     if (hsClient.publishObservation(temperature, getISO8601Time())) {
       Serial.println("Observation posted");
+      Serial.println(temperature.value);
     } else {
       Serial.print("Post failed, server replied: ");
       Serial.println(hsClient.getLastResponseBody());
     }
+
+    // // or if you have multiple sensor measuring multiple observations
+    // temperature.value = random(1500, 3000) / 100.0;
+    // humidity.value    = random(3000, 8000) / 100.0;
+    // if(hsClient.publishAll(observations,OBSERVATION_COUNT,getISO8601Time()))
+    // {
+    //   Serial.println("Observation posted");
+    //   Serial.println(temperature.value);
+    //   Serial.println(humidity.value);
+    // }
+    // else {
+    //   Serial.print("Post failed, server replied: ");
+    //   Serial.println(hsClient.getLastResponseBody());
+    // }
   }
 }
