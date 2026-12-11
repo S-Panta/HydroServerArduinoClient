@@ -7,62 +7,21 @@ HydroServerArduinoClient is a client wrapper built on top of the [ArduinoMqttCli
 
 ## Installation
 
-Clone the library into your Arduino `libraries` folder:
+1. Clone the library into your Arduino `libraries` folder:
 
 ```bash
 cd ~/Documents/Arduino/libraries   
 git clone https://github.com/S-Panta/HydroServerArduinoClient.git
 ```
 
-Then install `ArduinoJson` (v7 or later), `ArduinoMqttClient`, `ArduinoHttpClient` and `StreamDebugger` from the Arduino Library Manager.
+2. Then install `ArduinoJson` (v7 or later), `ArduinoMqttClient`, `ArduinoHttpClient` and `StreamDebugger` from the Arduino Library Manager.
 
-Install TinyGSM package developed by EnviroDIY. The modems driver inside `modems` is written on top of this library.
+3. Install TinyGSM package developed by EnviroDIY. The modems driver inside `modems` is written on top of this library.
 
 ```bash
 cd ~/Documents/Arduino/libraries
 git clone https://github.com/EnviroDIY/TinyGSM.git
 ```
-
-### Payload and other MQTT configuration
-### Observations
-
-An `Observation` holds one reading:
-
-```cpp
-struct Observation {
-  const char *observedProperty;  // what is measured, e.g. "temperature"
-  const char *datastreamId;      // HydroServer datastream UUID
-  const char *sensorId;          // your name for the physical sensor
-  double value;                  // the reading (NAN until you set it)
-};
-
-Observation temperature = {"temperature", "<datastream-uuid>", "temp-sensor-1"};
-temperature.value = 21.7;
-```
-
-Both clients turn it into this JSON:
-
-```json
-{
-  "Datastream": { "@iot.id": "<datastreamId>" },
-  "result": 21.7,
-  "phenomenonTime": "2026-09-23T18:30:00Z"
-}
-```
-
-### Timestamps
-
-Every Arduino board keeps time differently. Pass the timestamp into each publish call as a UTC string in ISO 8601 format, like `2026-09-23T18:30:00Z`.
-
-On the **Uno R4 WiFi**, set the on-board RTC from an NTP server. The `UnoR4_Wifi` examples have `syncRTCFromNTP()` and `getISO8601Time()` helpers you can copy.
-
-On the **Mayfly**, set the DS3231 clock with `rtc.setDateTime(modem.getNISTTime())`, then format it with the `getISO8601Time()` helper from the `mayfly_esp32` examples. If you use a ModularSensors logger, `Logger::formatDateTime_ISO8601(Logger::markedLocalUnixTime)` does the formatting for you.
-
-### MQTT topics
-
-Observations are published to `<siteCode>/<clientId>/<sensorId>/<observedProperty>`. If you set a last will message, it goes to `<siteCode>/<clientId>/lwt`.
-
-Because the site code and client ID are part of every topic, call `setSiteCode()` and `setClientID()` before connecting. Use your HydroServer site's code (see [managing site metadata](https://hydroserver.org/user-guides/how-to/managing-site-metadata.html#managing-site-metadata)). Topics are case-sensitive, so stick to lowercase IDs and property names.
 
 ## Quick start: MQTT
 
@@ -149,6 +108,48 @@ void loop() {
 ```
 
 You can pass the API key to the constructor or set it later with `setApiKey()`.
+
+### Payload and other MQTT configuration
+### Observations
+
+An `Observation` holds one reading:
+
+```cpp
+struct Observation {
+  const char *observedProperty;  // what is measured, e.g. "temperature"
+  const char *datastreamId;      // HydroServer datastream UUID
+  const char *sensorId;          // your name for the physical sensor
+  double value;                  // the reading (NAN until you set it)
+};
+
+Observation temperature = {"temperature", "<datastream-uuid>", "temp-sensor-1"};
+temperature.value = 21.7;
+```
+
+Both clients turn it into this JSON:
+
+```json
+{
+  "Datastream": { "@iot.id": "<datastreamId>" },
+  "result": 21.7,
+  "phenomenonTime": "2026-09-23T18:30:00Z"
+}
+```
+
+### Timestamps
+
+Every Arduino board keeps time differently. Pass the timestamp into each publish call as a UTC string in ISO 8601 format, like `2026-09-23T18:30:00Z`.
+
+On the **Uno R4 WiFi**, set the on-board RTC from an NTP server. The `UnoR4_Wifi` examples have `syncRTCFromNTP()` and `getISO8601Time()` helpers you can copy.
+
+On the **Mayfly**, set the DS3231 clock with `rtc.setDateTime(modem.getNISTTime())`, then format it with the `getISO8601Time()` helper from the `mayfly_esp32` examples. If you use a ModularSensors logger, `Logger::formatDateTime_ISO8601(Logger::markedLocalUnixTime)` does the formatting for you.
+
+### MQTT topics
+
+Observations are published to `<siteCode>/<clientId>/<sensorId>/<observedProperty>`. If you set a last will message, it goes to `<siteCode>/<clientId>/lwt`.
+
+Because the site code and client ID are part of every topic, call `setSiteCode()` and `setClientID()` before connecting. Use your HydroServer site's code (see [managing site metadata](https://hydroserver.org/user-guides/how-to/managing-site-metadata.html#managing-site-metadata)). Topics are case-sensitive, so stick to lowercase IDs and property names.
+
 
 ## Using the Mayfly modem wrappers
 
