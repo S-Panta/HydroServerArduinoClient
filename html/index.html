@@ -135,8 +135,8 @@ Quick start: MQTT</h1>
 <div class="line">}</div>
 <div class="ttc" id="aHydroServerMQTTClient_8h_html"><div class="ttname"><a href="HydroServerMQTTClient_8h.html">HydroServerMQTTClient.h</a></div><div class="ttdoc">MQTT client that publishes sensor measurements to a broker.</div></div>
 <div class="ttc" id="aclassHydroServerMQTTClient_html"><div class="ttname"><a href="classHydroServerMQTTClient.html">HydroServerMQTTClient</a></div><div class="ttdoc">Publishes observations to an MQTT broker.</div><div class="ttdef"><b>Definition:</b> HydroServerMQTTClient.h:49</div></div>
-<div class="ttc" id="astructObservation_html"><div class="ttname"><a href="structObservation.html">Observation</a></div><div class="ttdoc">One sensor reading, ready to send.</div><div class="ttdef"><b>Definition:</b> PublisherUtil.h:45</div></div>
-<div class="ttc" id="astructObservation_html_ad8648c35b49580665298b4851e87fa35"><div class="ttname"><a href="structObservation.html#ad8648c35b49580665298b4851e87fa35">Observation::value</a></div><div class="ttdeci">double value</div><div class="ttdoc">The reading itself. NAN until you set it.</div><div class="ttdef"><b>Definition:</b> PublisherUtil.h:53</div></div>
+<div class="ttc" id="astructObservation_html"><div class="ttname"><a href="structObservation.html">Observation</a></div><div class="ttdoc">A single sensor measurement to send to HydroServer.</div><div class="ttdef"><b>Definition:</b> PublisherUtil.h:36</div></div>
+<div class="ttc" id="astructObservation_html_ad8648c35b49580665298b4851e87fa35"><div class="ttname"><a href="structObservation.html#ad8648c35b49580665298b4851e87fa35">Observation::value</a></div><div class="ttdeci">double value</div><div class="ttdoc">The reading itself. NAN until you set it.</div><div class="ttdef"><b>Definition:</b> PublisherUtil.h:44</div></div>
 </div><!-- fragment --><p><code>poll()</code> has to run on every pass through <code>loop()</code>.</p>
 <h1><a class="anchor" id="autotoc_md3"></a>
 Quick start: HTTP to HydroServer</h1>
@@ -172,13 +172,13 @@ Quick start: HTTP to HydroServer</h1>
 <div class="line">}</div>
 <div class="ttc" id="aHydroServerHTTPClient_8h_html"><div class="ttname"><a href="HydroServerHTTPClient_8h.html">HydroServerHTTPClient.h</a></div><div class="ttdoc">HTTP(S) client that posts observations to HydroServer's SensorThings API.</div></div>
 <div class="ttc" id="aclassHydroServerHTTPClient_html"><div class="ttname"><a href="classHydroServerHTTPClient.html">HydroServerHTTPClient</a></div><div class="ttdoc">Posts observations straight to a HydroServer instance.</div><div class="ttdef"><b>Definition:</b> HydroServerHTTPClient.h:37</div></div>
-<div class="ttc" id="astructObservation_html_a7f2cc48d856edc9ea93dc5a07e27977b"><div class="ttname"><a href="structObservation.html#a7f2cc48d856edc9ea93dc5a07e27977b">Observation::datastreamId</a></div><div class="ttdeci">const char * datastreamId</div><div class="ttdoc">UUID of the HydroServer datastream this reading belongs to.</div><div class="ttdef"><b>Definition:</b> PublisherUtil.h:49</div></div>
+<div class="ttc" id="astructObservation_html_a7f2cc48d856edc9ea93dc5a07e27977b"><div class="ttname"><a href="structObservation.html#a7f2cc48d856edc9ea93dc5a07e27977b">Observation::datastreamId</a></div><div class="ttdeci">const char * datastreamId</div><div class="ttdef"><b>Definition:</b> PublisherUtil.h:40</div></div>
 </div><!-- fragment --><p>You can pass the API key to the constructor or set it later with <code>setApiKey()</code>.</p>
 <h2><a class="anchor" id="autotoc_md4"></a>
 Payload and other MQTT configuration</h2>
 <h2><a class="anchor" id="autotoc_md5"></a>
 Observations</h2>
-<p>An <code><a class="el" href="structObservation.html" title="One sensor reading, ready to send.">Observation</a></code> holds one reading:</p>
+<p>An <code><a class="el" href="structObservation.html" title="A single sensor measurement to send to HydroServer.">Observation</a></code> holds one reading:</p>
 <div class="fragment"><div class="line"><span class="keyword">struct </span><a class="code hl_struct" href="structObservation.html">Observation</a> {</div>
 <div class="line">  <span class="keyword">const</span> <span class="keywordtype">char</span> *<a class="code hl_variable" href="structObservation.html#a606fa26f7d2dc89bba6470c375b61b39">observedProperty</a>;  <span class="comment">// what is measured, e.g. &quot;temperature&quot;</span></div>
 <div class="line">  <span class="keyword">const</span> <span class="keywordtype">char</span> *<a class="code hl_variable" href="structObservation.html#a7f2cc48d856edc9ea93dc5a07e27977b">datastreamId</a>;      <span class="comment">// HydroServer datastream UUID</span></div>
@@ -188,8 +188,8 @@ Observations</h2>
 <div class="line"> </div>
 <div class="line"><a class="code hl_struct" href="structObservation.html">Observation</a> temperature = {<span class="stringliteral">&quot;temperature&quot;</span>, <span class="stringliteral">&quot;&lt;datastream-uuid&gt;&quot;</span>, <span class="stringliteral">&quot;temp-sensor-1&quot;</span>};</div>
 <div class="line">temperature.<a class="code hl_variable" href="structObservation.html#ad8648c35b49580665298b4851e87fa35">value</a> = 21.7;</div>
-<div class="ttc" id="astructObservation_html_a606fa26f7d2dc89bba6470c375b61b39"><div class="ttname"><a href="structObservation.html#a606fa26f7d2dc89bba6470c375b61b39">Observation::observedProperty</a></div><div class="ttdeci">const char * observedProperty</div><div class="ttdoc">What is measured, such as &quot;temperature&quot;. Last part of the MQTT topic.</div><div class="ttdef"><b>Definition:</b> PublisherUtil.h:47</div></div>
-<div class="ttc" id="astructObservation_html_a8551fbaf052bec7742ca386a57a97e41"><div class="ttname"><a href="structObservation.html#a8551fbaf052bec7742ca386a57a97e41">Observation::sensorId</a></div><div class="ttdeci">const char * sensorId</div><div class="ttdoc">Your name for the physical sensor. Third part of the MQTT topic.</div><div class="ttdef"><b>Definition:</b> PublisherUtil.h:51</div></div>
+<div class="ttc" id="astructObservation_html_a606fa26f7d2dc89bba6470c375b61b39"><div class="ttname"><a href="structObservation.html#a606fa26f7d2dc89bba6470c375b61b39">Observation::observedProperty</a></div><div class="ttdeci">const char * observedProperty</div><div class="ttdef"><b>Definition:</b> PublisherUtil.h:38</div></div>
+<div class="ttc" id="astructObservation_html_a8551fbaf052bec7742ca386a57a97e41"><div class="ttname"><a href="structObservation.html#a8551fbaf052bec7742ca386a57a97e41">Observation::sensorId</a></div><div class="ttdeci">const char * sensorId</div><div class="ttdef"><b>Definition:</b> PublisherUtil.h:42</div></div>
 </div><!-- fragment --><p>Both clients turn it into this JSON:</p>
 <div class="fragment"><div class="line">{</div>
 <div class="line">  &quot;Datastream&quot;: { &quot;@iot.id&quot;: &quot;&lt;datastreamId&gt;&quot; },</div>

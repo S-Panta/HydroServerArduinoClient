@@ -99,9 +99,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ae871c58690d4eaaa7481cb8c93865a44"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classHydroServerHTTPClient.html#ae871c58690d4eaaa7481cb8c93865a44">publishObservation</a> (const <a class="el" href="structObservation.html">Observation</a> &amp;observation, const char *phenomenonTime)</td></tr>
 <tr class="memdesc:ae871c58690d4eaaa7481cb8c93865a44"><td class="mdescLeft">&#160;</td><td class="mdescRight">Posts one observation to HydroServer.  <br /></td></tr>
 <tr class="separator:ae871c58690d4eaaa7481cb8c93865a44"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9033b1a3931fe38b84d81ce0e6068d78"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classHydroServerHTTPClient.html#a9033b1a3931fe38b84d81ce0e6068d78">publishAll</a> (<a class="el" href="structObservation.html">Observation</a> **observations, uint8_t size, const char *phenomenonTime)</td></tr>
-<tr class="memdesc:a9033b1a3931fe38b84d81ce0e6068d78"><td class="mdescLeft">&#160;</td><td class="mdescRight">Posts several observations with the same timestamp.  <br /></td></tr>
-<tr class="separator:a9033b1a3931fe38b84d81ce0e6068d78"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6269bfdae73ecb8bf10487de1177e8ee"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classHydroServerHTTPClient.html#a6269bfdae73ecb8bf10487de1177e8ee">publishAll</a> (<a class="el" href="structObservation.html">Observation</a> **observations, uint8_t size, const char *phenomenonTime)</td></tr>
+<tr class="memdesc:a6269bfdae73ecb8bf10487de1177e8ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Posts several observations with the same timestamp.  <br /></td></tr>
+<tr class="separator:a6269bfdae73ecb8bf10487de1177e8ee"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Posts observations straight to a HydroServer instance. </p>
@@ -216,8 +216,8 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a9033b1a3931fe38b84d81ce0e6068d78" name="a9033b1a3931fe38b84d81ce0e6068d78"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9033b1a3931fe38b84d81ce0e6068d78">&#9670;&#160;</a></span>publishAll()</h2>
+<a id="a6269bfdae73ecb8bf10487de1177e8ee" name="a6269bfdae73ecb8bf10487de1177e8ee"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6269bfdae73ecb8bf10487de1177e8ee">&#9670;&#160;</a></span>publishAll()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -226,7 +226,7 @@ Public Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void HydroServerHTTPClient::publishAll </td>
+          <td class="memname">bool HydroServerHTTPClient::publishAll </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="structObservation.html">Observation</a> **&#160;</td>
           <td class="paramname"><em>observations</em>, </td>
@@ -257,7 +257,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Posts several observations with the same timestamp. </p>
-<p>Sends one request per observation. A failed post doesn't stop the rest, but this doesn't tell you which ones failed. If you need to know, call <a class="el" href="classHydroServerHTTPClient.html#ae871c58690d4eaaa7481cb8c93865a44" title="Posts one observation to HydroServer.">publishObservation()</a> in a loop instead.</p>
+<p>Sends one request per observation. A failed post doesn't stop the rest.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">observations</td><td>Array of pointers to the observations to send. </td></tr>
@@ -266,6 +266,7 @@ Public Member Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
+<dl class="section return"><dt>Returns</dt><dd>true if every observation was posted successfully, false if any failed. </dd></dl>
 
 </div>
 </div>
