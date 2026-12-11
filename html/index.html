@@ -80,48 +80,18 @@ $(function() {
 </ul>
 <h1><a class="anchor" id="autotoc_md1"></a>
 Installation</h1>
-<p>Clone the library into your Arduino <code>libraries</code> folder:</p>
+<ol type="1">
+<li>Clone the library into your Arduino <code>libraries</code> folder:</li>
+</ol>
 <div class="fragment"><div class="line">cd ~/Documents/Arduino/libraries   </div>
 <div class="line">git clone https://github.com/S-Panta/HydroServerArduinoClient.git</div>
-</div><!-- fragment --><p>Then install <code>ArduinoJson</code> (v7 or later), <code>ArduinoMqttClient</code>, <code>ArduinoHttpClient</code> and <code>StreamDebugger</code> from the Arduino Library Manager.</p>
-<p>Install TinyGSM package developed by EnviroDIY. The modems driver inside <code>modems</code> is written on top of this library.</p>
+</div><!-- fragment --><ol type="1">
+<li>Then install <code>ArduinoJson</code> (v7 or later), <code>ArduinoMqttClient</code>, <code>ArduinoHttpClient</code> and <code>StreamDebugger</code> from the Arduino Library Manager.</li>
+<li>Install TinyGSM package developed by EnviroDIY. The modems driver inside <code>modems</code> is written on top of this library.</li>
+</ol>
 <div class="fragment"><div class="line">cd ~/Documents/Arduino/libraries</div>
 <div class="line">git clone https://github.com/EnviroDIY/TinyGSM.git</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md2"></a>
-Payload and other MQTT configuration</h2>
-<h2><a class="anchor" id="autotoc_md3"></a>
-Observations</h2>
-<p>An <code><a class="el" href="structObservation.html" title="One sensor reading, ready to send.">Observation</a></code> holds one reading:</p>
-<div class="fragment"><div class="line"><span class="keyword">struct </span><a class="code hl_struct" href="structObservation.html">Observation</a> {</div>
-<div class="line">  <span class="keyword">const</span> <span class="keywordtype">char</span> *<a class="code hl_variable" href="structObservation.html#a606fa26f7d2dc89bba6470c375b61b39">observedProperty</a>;  <span class="comment">// what is measured, e.g. &quot;temperature&quot;</span></div>
-<div class="line">  <span class="keyword">const</span> <span class="keywordtype">char</span> *<a class="code hl_variable" href="structObservation.html#a7f2cc48d856edc9ea93dc5a07e27977b">datastreamId</a>;      <span class="comment">// HydroServer datastream UUID</span></div>
-<div class="line">  <span class="keyword">const</span> <span class="keywordtype">char</span> *<a class="code hl_variable" href="structObservation.html#a8551fbaf052bec7742ca386a57a97e41">sensorId</a>;          <span class="comment">// your name for the physical sensor</span></div>
-<div class="line">  <span class="keywordtype">double</span> <a class="code hl_variable" href="structObservation.html#ad8648c35b49580665298b4851e87fa35">value</a>;                  <span class="comment">// the reading (NAN until you set it)</span></div>
-<div class="line">};</div>
-<div class="line"> </div>
-<div class="line"><a class="code hl_struct" href="structObservation.html">Observation</a> temperature = {<span class="stringliteral">&quot;temperature&quot;</span>, <span class="stringliteral">&quot;&lt;datastream-uuid&gt;&quot;</span>, <span class="stringliteral">&quot;temp-sensor-1&quot;</span>};</div>
-<div class="line">temperature.<a class="code hl_variable" href="structObservation.html#ad8648c35b49580665298b4851e87fa35">value</a> = 21.7;</div>
-<div class="ttc" id="astructObservation_html"><div class="ttname"><a href="structObservation.html">Observation</a></div><div class="ttdoc">One sensor reading, ready to send.</div><div class="ttdef"><b>Definition:</b> PublisherUtil.h:45</div></div>
-<div class="ttc" id="astructObservation_html_a606fa26f7d2dc89bba6470c375b61b39"><div class="ttname"><a href="structObservation.html#a606fa26f7d2dc89bba6470c375b61b39">Observation::observedProperty</a></div><div class="ttdeci">const char * observedProperty</div><div class="ttdoc">What is measured, such as &quot;temperature&quot;. Last part of the MQTT topic.</div><div class="ttdef"><b>Definition:</b> PublisherUtil.h:47</div></div>
-<div class="ttc" id="astructObservation_html_a7f2cc48d856edc9ea93dc5a07e27977b"><div class="ttname"><a href="structObservation.html#a7f2cc48d856edc9ea93dc5a07e27977b">Observation::datastreamId</a></div><div class="ttdeci">const char * datastreamId</div><div class="ttdoc">UUID of the HydroServer datastream this reading belongs to.</div><div class="ttdef"><b>Definition:</b> PublisherUtil.h:49</div></div>
-<div class="ttc" id="astructObservation_html_a8551fbaf052bec7742ca386a57a97e41"><div class="ttname"><a href="structObservation.html#a8551fbaf052bec7742ca386a57a97e41">Observation::sensorId</a></div><div class="ttdeci">const char * sensorId</div><div class="ttdoc">Your name for the physical sensor. Third part of the MQTT topic.</div><div class="ttdef"><b>Definition:</b> PublisherUtil.h:51</div></div>
-<div class="ttc" id="astructObservation_html_ad8648c35b49580665298b4851e87fa35"><div class="ttname"><a href="structObservation.html#ad8648c35b49580665298b4851e87fa35">Observation::value</a></div><div class="ttdeci">double value</div><div class="ttdoc">The reading itself. NAN until you set it.</div><div class="ttdef"><b>Definition:</b> PublisherUtil.h:53</div></div>
-</div><!-- fragment --><p>Both clients turn it into this JSON:</p>
-<div class="fragment"><div class="line">{</div>
-<div class="line">  &quot;Datastream&quot;: { &quot;@iot.id&quot;: &quot;&lt;datastreamId&gt;&quot; },</div>
-<div class="line">  &quot;result&quot;: 21.7,</div>
-<div class="line">  &quot;phenomenonTime&quot;: &quot;2026-09-23T18:30:00Z&quot;</div>
-<div class="line">}</div>
-</div><!-- fragment --><h2><a class="anchor" id="autotoc_md4"></a>
-Timestamps</h2>
-<p>Every Arduino board keeps time differently. Pass the timestamp into each publish call as a UTC string in ISO 8601 format, like <code>2026-09-23T18:30:00Z</code>.</p>
-<p>On the <b>Uno R4 WiFi</b>, set the on-board RTC from an NTP server. The <code>UnoR4_Wifi</code> examples have <code>syncRTCFromNTP()</code> and <code>getISO8601Time()</code> helpers you can copy.</p>
-<p>On the <b>Mayfly</b>, set the DS3231 clock with <code>rtc.setDateTime(modem.getNISTTime())</code>, then format it with the <code>getISO8601Time()</code> helper from the <code>mayfly_esp32</code> examples. If you use a ModularSensors logger, <code>Logger::formatDateTime_ISO8601(Logger::markedLocalUnixTime)</code> does the formatting for you.</p>
-<h2><a class="anchor" id="autotoc_md5"></a>
-MQTT topics</h2>
-<p>Observations are published to <code>&lt;siteCode&gt;/&lt;clientId&gt;/&lt;sensorId&gt;/&lt;observedProperty&gt;</code>. If you set a last will message, it goes to <code>&lt;siteCode&gt;/&lt;clientId&gt;/lwt</code>.</p>
-<p>Because the site code and client ID are part of every topic, call <code>setSiteCode()</code> and <code>setClientID()</code> before connecting. Use your HydroServer site's code (see <a href="https://hydroserver.org/user-guides/how-to/managing-site-metadata.html#managing-site-metadata">managing site metadata</a>). Topics are case-sensitive, so stick to lowercase IDs and property names.</p>
-<h1><a class="anchor" id="autotoc_md6"></a>
+</div><!-- fragment --><h1><a class="anchor" id="autotoc_md2"></a>
 Quick start: MQTT</h1>
 <p>This Uno R4 WiFi sketch publishes a reading every 30 seconds. The full version, with the clock helpers, is in <code>examples/UnoR4_Wifi/mqtt_basic</code>.</p>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &lt;WiFiS3.h&gt;</span></div>
@@ -165,8 +135,10 @@ Quick start: MQTT</h1>
 <div class="line">}</div>
 <div class="ttc" id="aHydroServerMQTTClient_8h_html"><div class="ttname"><a href="HydroServerMQTTClient_8h.html">HydroServerMQTTClient.h</a></div><div class="ttdoc">MQTT client that publishes sensor measurements to a broker.</div></div>
 <div class="ttc" id="aclassHydroServerMQTTClient_html"><div class="ttname"><a href="classHydroServerMQTTClient.html">HydroServerMQTTClient</a></div><div class="ttdoc">Publishes observations to an MQTT broker.</div><div class="ttdef"><b>Definition:</b> HydroServerMQTTClient.h:49</div></div>
+<div class="ttc" id="astructObservation_html"><div class="ttname"><a href="structObservation.html">Observation</a></div><div class="ttdoc">One sensor reading, ready to send.</div><div class="ttdef"><b>Definition:</b> PublisherUtil.h:45</div></div>
+<div class="ttc" id="astructObservation_html_ad8648c35b49580665298b4851e87fa35"><div class="ttname"><a href="structObservation.html#ad8648c35b49580665298b4851e87fa35">Observation::value</a></div><div class="ttdeci">double value</div><div class="ttdoc">The reading itself. NAN until you set it.</div><div class="ttdef"><b>Definition:</b> PublisherUtil.h:53</div></div>
 </div><!-- fragment --><p><code>poll()</code> has to run on every pass through <code>loop()</code>.</p>
-<h1><a class="anchor" id="autotoc_md7"></a>
+<h1><a class="anchor" id="autotoc_md3"></a>
 Quick start: HTTP to HydroServer</h1>
 <p><code><a class="el" href="classHydroServerHTTPClient.html" title="Posts observations straight to a HydroServer instance.">HydroServerHTTPClient</a></code> posts each observation to <code>/api/sensorthings/v1.1/Observations</code> on your HydroServer instance, with your API key in the <code>X-Api-Key</code> header. The full version is in <code>examples/UnoR4_Wifi/http_post_hydroserver</code>.</p>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &lt;WiFiS3.h&gt;</span></div>
@@ -200,7 +172,39 @@ Quick start: HTTP to HydroServer</h1>
 <div class="line">}</div>
 <div class="ttc" id="aHydroServerHTTPClient_8h_html"><div class="ttname"><a href="HydroServerHTTPClient_8h.html">HydroServerHTTPClient.h</a></div><div class="ttdoc">HTTP(S) client that posts observations to HydroServer's SensorThings API.</div></div>
 <div class="ttc" id="aclassHydroServerHTTPClient_html"><div class="ttname"><a href="classHydroServerHTTPClient.html">HydroServerHTTPClient</a></div><div class="ttdoc">Posts observations straight to a HydroServer instance.</div><div class="ttdef"><b>Definition:</b> HydroServerHTTPClient.h:37</div></div>
+<div class="ttc" id="astructObservation_html_a7f2cc48d856edc9ea93dc5a07e27977b"><div class="ttname"><a href="structObservation.html#a7f2cc48d856edc9ea93dc5a07e27977b">Observation::datastreamId</a></div><div class="ttdeci">const char * datastreamId</div><div class="ttdoc">UUID of the HydroServer datastream this reading belongs to.</div><div class="ttdef"><b>Definition:</b> PublisherUtil.h:49</div></div>
 </div><!-- fragment --><p>You can pass the API key to the constructor or set it later with <code>setApiKey()</code>.</p>
+<h2><a class="anchor" id="autotoc_md4"></a>
+Payload and other MQTT configuration</h2>
+<h2><a class="anchor" id="autotoc_md5"></a>
+Observations</h2>
+<p>An <code><a class="el" href="structObservation.html" title="One sensor reading, ready to send.">Observation</a></code> holds one reading:</p>
+<div class="fragment"><div class="line"><span class="keyword">struct </span><a class="code hl_struct" href="structObservation.html">Observation</a> {</div>
+<div class="line">  <span class="keyword">const</span> <span class="keywordtype">char</span> *<a class="code hl_variable" href="structObservation.html#a606fa26f7d2dc89bba6470c375b61b39">observedProperty</a>;  <span class="comment">// what is measured, e.g. &quot;temperature&quot;</span></div>
+<div class="line">  <span class="keyword">const</span> <span class="keywordtype">char</span> *<a class="code hl_variable" href="structObservation.html#a7f2cc48d856edc9ea93dc5a07e27977b">datastreamId</a>;      <span class="comment">// HydroServer datastream UUID</span></div>
+<div class="line">  <span class="keyword">const</span> <span class="keywordtype">char</span> *<a class="code hl_variable" href="structObservation.html#a8551fbaf052bec7742ca386a57a97e41">sensorId</a>;          <span class="comment">// your name for the physical sensor</span></div>
+<div class="line">  <span class="keywordtype">double</span> <a class="code hl_variable" href="structObservation.html#ad8648c35b49580665298b4851e87fa35">value</a>;                  <span class="comment">// the reading (NAN until you set it)</span></div>
+<div class="line">};</div>
+<div class="line"> </div>
+<div class="line"><a class="code hl_struct" href="structObservation.html">Observation</a> temperature = {<span class="stringliteral">&quot;temperature&quot;</span>, <span class="stringliteral">&quot;&lt;datastream-uuid&gt;&quot;</span>, <span class="stringliteral">&quot;temp-sensor-1&quot;</span>};</div>
+<div class="line">temperature.<a class="code hl_variable" href="structObservation.html#ad8648c35b49580665298b4851e87fa35">value</a> = 21.7;</div>
+<div class="ttc" id="astructObservation_html_a606fa26f7d2dc89bba6470c375b61b39"><div class="ttname"><a href="structObservation.html#a606fa26f7d2dc89bba6470c375b61b39">Observation::observedProperty</a></div><div class="ttdeci">const char * observedProperty</div><div class="ttdoc">What is measured, such as &quot;temperature&quot;. Last part of the MQTT topic.</div><div class="ttdef"><b>Definition:</b> PublisherUtil.h:47</div></div>
+<div class="ttc" id="astructObservation_html_a8551fbaf052bec7742ca386a57a97e41"><div class="ttname"><a href="structObservation.html#a8551fbaf052bec7742ca386a57a97e41">Observation::sensorId</a></div><div class="ttdeci">const char * sensorId</div><div class="ttdoc">Your name for the physical sensor. Third part of the MQTT topic.</div><div class="ttdef"><b>Definition:</b> PublisherUtil.h:51</div></div>
+</div><!-- fragment --><p>Both clients turn it into this JSON:</p>
+<div class="fragment"><div class="line">{</div>
+<div class="line">  &quot;Datastream&quot;: { &quot;@iot.id&quot;: &quot;&lt;datastreamId&gt;&quot; },</div>
+<div class="line">  &quot;result&quot;: 21.7,</div>
+<div class="line">  &quot;phenomenonTime&quot;: &quot;2026-09-23T18:30:00Z&quot;</div>
+<div class="line">}</div>
+</div><!-- fragment --><h2><a class="anchor" id="autotoc_md6"></a>
+Timestamps</h2>
+<p>Every Arduino board keeps time differently. Pass the timestamp into each publish call as a UTC string in ISO 8601 format, like <code>2026-09-23T18:30:00Z</code>.</p>
+<p>On the <b>Uno R4 WiFi</b>, set the on-board RTC from an NTP server. The <code>UnoR4_Wifi</code> examples have <code>syncRTCFromNTP()</code> and <code>getISO8601Time()</code> helpers you can copy.</p>
+<p>On the <b>Mayfly</b>, set the DS3231 clock with <code>rtc.setDateTime(modem.getNISTTime())</code>, then format it with the <code>getISO8601Time()</code> helper from the <code>mayfly_esp32</code> examples. If you use a ModularSensors logger, <code>Logger::formatDateTime_ISO8601(Logger::markedLocalUnixTime)</code> does the formatting for you.</p>
+<h2><a class="anchor" id="autotoc_md7"></a>
+MQTT topics</h2>
+<p>Observations are published to <code>&lt;siteCode&gt;/&lt;clientId&gt;/&lt;sensorId&gt;/&lt;observedProperty&gt;</code>. If you set a last will message, it goes to <code>&lt;siteCode&gt;/&lt;clientId&gt;/lwt</code>.</p>
+<p>Because the site code and client ID are part of every topic, call <code>setSiteCode()</code> and <code>setClientID()</code> before connecting. Use your HydroServer site's code (see <a href="https://hydroserver.org/user-guides/how-to/managing-site-metadata.html#managing-site-metadata">managing site metadata</a>). Topics are case-sensitive, so stick to lowercase IDs and property names.</p>
 <h1><a class="anchor" id="autotoc_md8"></a>
 Using the Mayfly modem wrappers</h1>
 <p>On the Mayfly, the Wi-Fi Bee is controlled with AT commands over <code>Serial1</code>. See the example on how to work with your Mayfly and <a class="el" href="classESP32Bee.html" title="Helper class for Espressif ESP32 Wi-Fi Bee on the Mayfly.">ESP32Bee</a>. If you are not sure about the baud rate for Esp32, call <code>detectBaud()</code> function. The baud rate for XbeeS6B is always 9600</p>
