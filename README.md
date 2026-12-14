@@ -16,11 +16,12 @@ git clone https://github.com/S-Panta/HydroServerArduinoClient.git
 
 2. Then install `ArduinoJson` (v7 or later), `ArduinoMqttClient`, `ArduinoHttpClient` and `StreamDebugger` from the Arduino Library Manager.
 
-3. Install TinyGSM package developed by EnviroDIY. The modems driver inside `modems` is written on top of this library.
+3. Install TinyGSM and StreamDebugger from EnviroDIY Github Repository.
 
 ```bash
 cd ~/Documents/Arduino/libraries
 git clone https://github.com/EnviroDIY/TinyGSM.git
+git clone https://github.com/EnviroDIY/StreamDebugger.git
 ```
 
 ## Quick start: MQTT
