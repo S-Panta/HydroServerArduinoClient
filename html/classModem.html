@@ -81,16 +81,6 @@ $(function() {
  <a href="classModem.html#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="modem_8h_source.html">modem.h</a>&gt;</code></p>
-<div class="dynheader">
-Inheritance diagram for Modem:</div>
-<div class="dyncontent">
- <div class="center">
-  <img src="classModem.png" usemap="#Modem_map" alt=""/>
-  <map id="Modem_map" name="Modem_map">
-<area href="classDigiXbeeS6B.html" title="Helper for Digi XBee S6B Wi-Fi Bee on the Mayfly." alt="DigiXbeeS6B" shape="rect" coords="0,56,87,80"/>
-<area href="classESP32Bee.html" title="Helper class for Espressif ESP32 Wi-Fi Bee on the Mayfly." alt="ESP32Bee" shape="rect" coords="97,56,184,80"/>
-  </map>
-</div></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -120,7 +110,7 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>What every Mayfly Wi-Fi Bee wrapper can do. </p>
-<p>Use <a class="el" href="classESP32Bee.html" title="Helper class for Espressif ESP32 Wi-Fi Bee on the Mayfly.">ESP32Bee</a> or <a class="el" href="classDigiXbeeS6B.html" title="Helper for Digi XBee S6B Wi-Fi Bee on the Mayfly.">DigiXbeeS6B</a>. Both talk to the Bee with AT commands through EnviroDIY's TinyGSM fork, and hand you an Arduino <code>Client</code> you can pass to either HydroServer client. </p>
+<p>Use ESP32Bee or DigiXbeeS6B. Both talk to the Bee with AT commands through EnviroDIY's TinyGSM fork, and hand you an Arduino <code>Client</code> you can pass to either HydroServer client. </p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a4aad566c3359e34c8a4277582311e21e" name="a4aad566c3359e34c8a4277582311e21e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4aad566c3359e34c8a4277582311e21e">&#9670;&#160;</a></span>Modem()</h2>
@@ -231,8 +221,6 @@ Public Member Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><code>true</code> once the modem is on the network. </dd></dl>
 
-<p>Implemented in <a class="el" href="classDigiXbeeS6B.html#a86639db41ddd167788fed76077205222">DigiXbeeS6B</a>, and <a class="el" href="classESP32Bee.html#a41283b5044d8f6e0347799f117437de2">ESP32Bee</a>.</p>
-
 </div>
 </div>
 <a id="a62b60d8ceed75ebaa9063c8245d26fbc" name="a62b60d8ceed75ebaa9063c8245d26fbc"></a>
@@ -261,8 +249,6 @@ Public Member Functions</h2></td></tr>
 <p>Creates a plain TCP client that goes through the modem. </p>
 <p>Each call allocates a new client, so call it once, usually at global scope, and pass the result to a HydroServer client.</p>
 <dl class="section return"><dt>Returns</dt><dd>The new client. </dd></dl>
-
-<p>Implemented in <a class="el" href="classDigiXbeeS6B.html#a037a646e275d2a3e385d981eeefb09c3">DigiXbeeS6B</a>, and <a class="el" href="classESP32Bee.html#a55550b4862eeada4108715c33ace2d16">ESP32Bee</a>.</p>
 
 </div>
 </div>
@@ -293,8 +279,6 @@ Public Member Functions</h2></td></tr>
 <p>Like <a class="el" href="classModem.html#a62b60d8ceed75ebaa9063c8245d26fbc" title="Creates a plain TCP client that goes through the modem.">createClient()</a>, each call allocates a new client.</p>
 <dl class="section return"><dt>Returns</dt><dd>The new client, or <code>nullptr</code> if the modem has no TLS support. </dd></dl>
 
-<p>Reimplemented in <a class="el" href="classDigiXbeeS6B.html#a28cd8681205edbbdfb645c736755bc0a">DigiXbeeS6B</a>, and <a class="el" href="classESP32Bee.html#a7c08f603d7c01757c1ef2e6f9ef54ea1">ESP32Bee</a>.</p>
-
 </div>
 </div>
 <a id="a9d1b77dc488f4ce98ae29a5e179465ca" name="a9d1b77dc488f4ce98ae29a5e179465ca"></a>
@@ -322,8 +306,6 @@ Public Member Functions</h2></td></tr>
 
 <p>Does any modem setup MQTT needs. </p>
 <p>Call it after <a class="el" href="classModem.html#a1de8616b04e49c493b5189ee807ec18d" title="Powers up the modem and joins a Wi-Fi network.">connectToInternet()</a> and before connecting to the broker. </p>
-
-<p>Implemented in <a class="el" href="classDigiXbeeS6B.html#a0e1814758424870f3bb46f4070f575b2">DigiXbeeS6B</a>, and <a class="el" href="classESP32Bee.html#a9d332dca80095ae9d21c1a586a01a125">ESP32Bee</a>.</p>
 
 </div>
 </div>
@@ -355,8 +337,6 @@ Public Member Functions</h2></td></tr>
 <p>Check the result before setting the clock: a failed lookup can return 0. See each modem for details.</p>
 <dl class="section return"><dt>Returns</dt><dd>Seconds since 2000-01-01 00:00:00 UTC. </dd></dl>
 
-<p>Implemented in <a class="el" href="classDigiXbeeS6B.html#a290123f8db3cbc7efe69d8126848e018">DigiXbeeS6B</a>, and <a class="el" href="classESP32Bee.html#a6d878495e1fb9ea641f1df398e2b2fea">ESP32Bee</a>.</p>
-
 </div>
 </div>
 <a id="afd2770291f75c670fa0a15d3a5c0f53b" name="afd2770291f75c670fa0a15d3a5c0f53b"></a>
@@ -382,8 +362,6 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd><code>true</code> if the modem has an IP address and a DNS server. </dd></dl>
-
-<p>Implemented in <a class="el" href="classDigiXbeeS6B.html#ab19b8988246d3222d9186c3334720150">DigiXbeeS6B</a>, and <a class="el" href="classESP32Bee.html#ac0f8325d8a08afe2119b4fc46f3dd0dd">ESP32Bee</a>.</p>
 
 </div>
 </div>

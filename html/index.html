@@ -208,14 +208,14 @@ MQTT topics</h2>
 <p>Because the site code and client ID are part of every topic, call <code>setSiteCode()</code> and <code>setClientID()</code> before connecting. Use your HydroServer site's code (see <a href="https://hydroserver.org/user-guides/how-to/managing-site-metadata.html#managing-site-metadata">managing site metadata</a>). Topics are case-sensitive, so stick to lowercase IDs and property names.</p>
 <h1><a class="anchor" id="autotoc_md8"></a>
 Using the Mayfly modem wrappers</h1>
-<p>On the Mayfly, the Wi-Fi Bee is controlled with AT commands over <code>Serial1</code>. See the example on how to work with your Mayfly and <a class="el" href="classESP32Bee.html" title="Helper class for Espressif ESP32 Wi-Fi Bee on the Mayfly.">ESP32Bee</a>. If you are not sure about the baud rate for Esp32, call <code>detectBaud()</code> function. The baud rate for XbeeS6B is always 9600</p>
+<p>On the Mayfly, the Wi-Fi Bee is controlled with AT commands over <code>Serial1</code>. See the example on how to work with your Mayfly and ESP32Bee. If you are not sure about the baud rate for Esp32, call <code>detectBaud()</code> function. The baud rate for XbeeS6B is always 9600</p>
 <div class="fragment"><div class="line"><span class="preprocessor">#include &lt;<a class="code" href="HydroServerMQTTClient_8h.html">HydroServerMQTTClient.h</a>&gt;</span></div>
 <div class="line"><span class="preprocessor">#include &lt;Sodaq_DS3231.h&gt;</span></div>
 <div class="line"><span class="preprocessor">#include &lt;<a class="code" href="ESP32Bee_8h.html">modems/ESP32Bee.h</a>&gt;</span>   <span class="comment">// or &lt;modems/DigiXbeeS6B.h&gt;; include only one</span></div>
 <div class="line"><span class="preprocessor">#include &quot;arduino_secrets.h&quot;</span></div>
 <div class="line"> </div>
 <div class="line"><span class="comment">// Bee serial port and Bee power pin (18 on Mayfly v1.x)</span></div>
-<div class="line"><a class="code hl_class" href="classESP32Bee.html">ESP32Bee</a> modem(Serial1, 18);</div>
+<div class="line">ESP32Bee modem(Serial1, 18);</div>
 <div class="line"><span class="comment">// ESP32Bee modem(Serial1, 18, Serial);   // also echoes AT traffic to Serial</span></div>
 <div class="line"> </div>
 <div class="line"><span class="comment">// createClient() allocates a new client, so call it once at global scope</span></div>
@@ -234,7 +234,6 @@ Using the Mayfly modem wrappers</h1>
 <div class="line">  <span class="comment">// ...then set up and connect mqttClient as in the MQTT quick start</span></div>
 <div class="line">}</div>
 <div class="ttc" id="aESP32Bee_8h_html"><div class="ttname"><a href="ESP32Bee_8h.html">ESP32Bee.h</a></div><div class="ttdoc">Modem wrapper for the Espressif ESP32 Wi-Fi Bee on the Mayfly.</div></div>
-<div class="ttc" id="aclassESP32Bee_html"><div class="ttname"><a href="classESP32Bee.html">ESP32Bee</a></div><div class="ttdoc">Helper class for Espressif ESP32 Wi-Fi Bee on the Mayfly.</div><div class="ttdef"><b>Definition:</b> ESP32Bee.h:43</div></div>
 </div><!-- fragment --><p>For HTTPS on the ESP32, use <code>*modem.createSecureClient()</code> and call <code>modem.extraSetupForHTTPS(host, 443)</code> instead of <code>extraSetupForMQTT()</code>.</p>
 <p>The XBee S6B can't do TLS, so use plain MQTT or HTTP with it.The last two also need the sensor drivers described below. See the example folders for different use cases.</p>
 <h1><a class="anchor" id="autotoc_md9"></a>

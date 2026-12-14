@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['esp32bee_0',['ESP32Bee',['../classESP32Bee.html',1,'']]]
+  ['hydroserverhttpclient_0',['HydroServerHTTPClient',['../classHydroServerHTTPClient.html',1,'']]],
+  ['hydroservermqttclient_1',['HydroServerMQTTClient',['../classHydroServerMQTTClient.html',1,'']]]
 ];
