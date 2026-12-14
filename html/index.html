@@ -87,10 +87,11 @@ Installation</h1>
 <div class="line">git clone https://github.com/S-Panta/HydroServerArduinoClient.git</div>
 </div><!-- fragment --><ol type="1">
 <li>Then install <code>ArduinoJson</code> (v7 or later), <code>ArduinoMqttClient</code>, <code>ArduinoHttpClient</code> and <code>StreamDebugger</code> from the Arduino Library Manager.</li>
-<li>Install TinyGSM package developed by EnviroDIY. The modems driver inside <code>modems</code> is written on top of this library.</li>
+<li>Install TinyGSM and StreamDebugger from EnviroDIY Github Repository.</li>
 </ol>
 <div class="fragment"><div class="line">cd ~/Documents/Arduino/libraries</div>
 <div class="line">git clone https://github.com/EnviroDIY/TinyGSM.git</div>
+<div class="line">git clone https://github.com/EnviroDIY/StreamDebugger.git</div>
 </div><!-- fragment --><h1><a class="anchor" id="autotoc_md2"></a>
 Quick start: MQTT</h1>
 <p>This Uno R4 WiFi sketch publishes a reading every 30 seconds. The full version, with the clock helpers, is in <code>examples/UnoR4_Wifi/mqtt_basic</code>.</p>
