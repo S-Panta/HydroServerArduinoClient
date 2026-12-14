@@ -5,6 +5,8 @@
  *
  * Part of the HydroServerArduinoClient library
  */
+
+#ifdef ARDUINO_ARCH_AVR
 #include <modems/DigiXbeeS6B.h>
 
 DigiXbeeS6B::DigiXbeeS6B(Stream &xbeeSerial, int8_t powerPin)
@@ -91,3 +93,5 @@ void DigiXbeeS6B::extraSetupForMQTT() {
   // Nothing needed yet. If it turns out to be, this is where ATDL and the
   // port would be set before opening the TCP connection.
 }
+
+#endif

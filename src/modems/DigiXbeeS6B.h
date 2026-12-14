@@ -6,6 +6,7 @@
  * Part of the HydroServerArduinoClient library
  */
 
+#ifdef ARDUINO_ARCH_AVR
 #ifndef SRC_MODEMS_DIGIXBEES6B_H_
 #define SRC_MODEMS_DIGIXBEES6B_H_
 
@@ -90,4 +91,5 @@ private:
   TinyGsm _modem;
   StreamDebugger _debugger;
 };
+#endif
 #endif

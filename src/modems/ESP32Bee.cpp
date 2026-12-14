@@ -5,6 +5,8 @@
  *
  * Part of the HydroServerArduinoClient library
  */
+
+#ifdef ARDUINO_ARCH_AVR
 #include <modems/ESP32Bee.h>
 
 ESP32Bee::ESP32Bee(Stream &xbeeSerial, int8_t powerPin)
@@ -119,3 +121,5 @@ String ESP32Bee::getFirmwareVersion() {
 
   return version;
 }
+
+#endif
