@@ -5,7 +5,7 @@
  *
  * Part of the HydroServerArduinoClient library
  */
-
+#ifdef ARDUINO_ARCH_AVR
 #ifndef SRC_MODEMS_ESP32BEE_H_
 #define SRC_MODEMS_ESP32BEE_H_
 
@@ -137,4 +137,5 @@ private:
   StreamDebugger _debugger;
 };
 
+#endif
 #endif
