@@ -43,6 +43,7 @@ Observation temperature = {"temperature", "<datastream-uuid>", "temp-sensor-1"};
 
 void setup() {
   Serial.begin(115200);
+// if your network doesn't need a password, do WiFi.begin(WIFI_SSID);
   WiFi.begin(WIFI_SSID, WIFI_PASS);
   while (WiFi.status() != WL_CONNECTED) delay(500);
 
@@ -90,7 +91,10 @@ Observation temperature = {"temperature", "<datastream-uuid>", "temp-sensor-1"};
 
 void setup() {
   Serial.begin(115200);
+// if your network doesn't need a password, do WiFi.begin(WIFI_SSID);
   WiFi.begin(WIFI_SSID, WIFI_PASS);
+
+
   while (WiFi.status() != WL_CONNECTED) delay(500);
   syncRTCFromNTP();                     
 
