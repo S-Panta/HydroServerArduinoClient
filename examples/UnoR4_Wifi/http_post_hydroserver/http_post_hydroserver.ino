@@ -3,7 +3,9 @@
 //
 // For a local HydroServer over plain HTTP, use WiFiClient instead of
 // WiFiSSLClient, set SERVER_PORT to 80 and SERVER_HOST to the server's
-// hostname or IP address (not "localhost").
+// hostname or IP address
+// There are multiple print statement in this sketch those are only for debug
+// purposes.
 // ============================================================
 
 #include "arduino_secrets.h"
@@ -13,8 +15,11 @@
 #include <WiFiS3.h>
 #include <WiFiUdp.h>
 
+// For open network with only username, you don't need to define password in
+// arduino_secrets.h
 const char *wifi = WIFI_SSID;
-const char *pass = WIFI_PASS;
+// const char *pass = WIFI_PASS; //skip this line if your network doesn't need
+// password.
 
 const char *apiKey = PLAYGROUND_API_KEY;
 
@@ -58,13 +63,14 @@ const char *getISO8601Time() {
 
 void connectWiFi() {
   Serial.print("Connecting to Wi-Fi ");
-  Serial.print(WIFI_SSID);
-  WiFi.begin(wifi, pass);
+  // WiFi.begin(wifi, pass);
+  // if your wifi network doesn't need password,
+  WiFi.begin(wifi);
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
     Serial.print(".");
   }
-  Serial.println();
+  // You don't need to print IPAddress of your Arduino, this is only for debug
   while (WiFi.localIP() == IPAddress(0, 0, 0, 0)) {
     delay(500);
   }
@@ -104,16 +110,23 @@ void setup() {
   connectWiFi();
   syncRTCFromNTP();
 
-  // Catches a mistyped UUID or an API key without access before posting
+  // Catches a mistyped UUID or a wrong API key before sending measurements
+  if (!hsClient.isDatastreamAvailable(TEMPERATURE_DATASTREAM_ID)) {
+    Serial.print("Datastream not found or not readable: ");
+    while (true) {
+    }
+  }
+  // If you have multiple datastreams, you can call isDatastreamAvailable() from
+  // library multiple time or have a function that does this as shown below
   bool temperatureDatastreamAvailable =
       checkDatastream(TEMPERATURE_DATASTREAM_ID);
   bool humidityDatastreamAvailable = checkDatastream(HUMIDITY_DATASTREAM_ID);
 
-  // if (!temperatureDatastreamAvailable || !humidityDatastreamAvailable) {
-  //   Serial.println("Fix the datastream ID(s) above and re-upload.");
-  //   while (true) {
-  //   }
-  // }
+  if (!temperatureDatastreamAvailable || !humidityDatastreamAvailable) {
+    Serial.println("Check for datastream id or api key");
+    while (true) {
+    }
+  }
   Serial.println("Datastream found. Ready to post observations");
 }
 

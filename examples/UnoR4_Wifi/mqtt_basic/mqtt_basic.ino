@@ -81,14 +81,14 @@ const char *getISO8601Time() {
 
 void connectWiFi() {
   Serial.print("Connecting to Wi-Fi ");
-  WiFi.begin(ssid, pass);
+  WiFi.begin(wifi, pass);
+  // if your wifi network doesn't need password,
+  // WiFi.begin(wifi);
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
-    Serial.print("no wifi is connected");
+    Serial.print(".");
   }
   Serial.println();
-
-  // DHCP can take a few seconds to assign an address (0.0.0.0 until then)
   while (WiFi.localIP() == IPAddress(0, 0, 0, 0)) {
     delay(500);
   }
@@ -112,7 +112,7 @@ void syncRTCFromNTP() {
 
 // ---- Sketch --------------------------------------------------------------
 void setup() {
-  Serial.begin(115200);
+  Serial.begin(9600);
   while (!Serial && millis() < 5000) {
   }
   Serial.println("Starting the code");
