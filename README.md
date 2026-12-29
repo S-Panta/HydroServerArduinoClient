@@ -1,5 +1,5 @@
 # HydroServerArduinoClient
-HydroServerArduinoClient is a client wrapper built on top of the [ArduinoMqttClient](https://github.com/arduino-libraries/ArduinoMqttClient) and [ArduinoHttpClient](https://github.com/arduino-libraries/ArduinoHttpClient) libraries. It provides a simple interface for sending sensor observations from Arduino-based field loggers to [HydroServer](https://github.com/hydroserver2) over HTTP(S) or to MQTT broker via MQTT.
+HydroServerArduinoClient is a wrapper built on top of the [ArduinoMqttClient](https://github.com/arduino-libraries/ArduinoMqttClient) and [ArduinoHttpClient](https://github.com/arduino-libraries/ArduinoHttpClient) libraries. It provides a simple interface for sending sensor observations from Arduino-based field loggers to [HydroServer](https://github.com/hydroserver2) over HTTP(S) or to MQTT broker via MQTT.
 
 
 - **`HydroServerHTTPClient`** post observation to any running instances of HydroServer.
