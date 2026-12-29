@@ -1,21 +1,3 @@
-// ============================================================
-// mqtt_basic.ino
-//
-// EnviroDIY Mayfly + ESP32 Wi-Fi Bee: connect to Wi-Fi, set the Mayfly's
-// DS3231 clock from an NTP server, connect to an MQTT broker and publish a
-// simulated temperature observation at the start of every minute.
-//
-// Hardware:  EnviroDIY Mayfly v1.x, ESP32 Bee (Espressif AT firmware)
-// Libraries: HydroServerArduinoClient, ArduinoMqttClient, ArduinoJson,
-//            EnviroDIY TinyGSM fork, StreamDebugger, Sodaq_DS3231
-//
-// Before uploading:
-//   1. Create arduino_secrets.h next to this sketch with
-//        #define WIFI_SSID "your-network"
-//        #define WIFI_PASS "your-password"   // use 0 for an open network
-//   2. Set MQTT_BROKER, SITE_CODE and CLIENT_ID below.
-// ============================================================
-
 #include "arduino_secrets.h"
 #include <HydroServerMQTTClient.h>
 #include <Sodaq_DS3231.h>
@@ -81,7 +63,7 @@ void setup() {
   Serial.println(getISO8601Time(now));
 
   // Required on the ESP32 before opening an MQTT connection
-  modem.extraSetupForMQTT();
+  modem.enablePassiveReceiveMode();
 
   // mqttClient.setSiteCode(SITE_CODE);
   // mqttClient.setClientID(CLIENT_ID);

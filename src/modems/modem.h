@@ -39,9 +39,8 @@ public:
   virtual Client *createClient() = 0;
 
   /**
-   * @brief Creates a TLS client for HTTPS, if the modem can do TLS.
+   * @brief Creates a TLS client for HTTPS
    *
-   * Like createClient(), each call allocates a new client.
    *
    * @return The new client, or `nullptr` if the modem has no TLS support.
    */
@@ -88,7 +87,7 @@ public:
    *
    * Call it after connectToInternet() and before connecting to the broker.
    */
-  virtual void extraSetupForMQTT() = 0;
+  virtual void enablePassiveReceiveMode() = 0;
 
   // TODO: add getModemName() for debug output.
   // String getModemName();

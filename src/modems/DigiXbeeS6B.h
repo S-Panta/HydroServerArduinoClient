@@ -85,7 +85,7 @@ public:
   uint32_t getNISTTime() override;
 
   /// Does nothing on the S6B for now.
-  void extraSetupForMQTT() override;
+  void enablePassiveReceiveMode() override;
 
 private:
   TinyGsm _modem;

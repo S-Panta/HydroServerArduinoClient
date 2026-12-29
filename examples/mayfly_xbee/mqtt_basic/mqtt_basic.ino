@@ -1,25 +1,3 @@
-// ============================================================
-// mqtt_basic.ino
-//
-// EnviroDIY Mayfly + Digi XBee S6B Wi-Fi Bee: connect to Wi-Fi, set the
-// Mayfly's DS3231 clock from NIST, connect to an MQTT broker and publish
-// the air temperature from the Mayfly's on-board SHT4x sensor every
-// 30 seconds.
-//
-// Hardware:  EnviroDIY Mayfly v1.x (on-board SHT4x), Digi XBee S6B Wi-Fi Bee
-// Libraries: HydroServerArduinoClient, ArduinoMqttClient, ArduinoJson,
-//            EnviroDIY TinyGSM fork, StreamDebugger, Sodaq_DS3231,
-//            Adafruit SHT4x
-//
-// Before uploading:
-//   1. Create arduino_secrets.h next to this sketch with
-//        #define WIFI_SSID "your-network"
-//        #define WIFI_PASS "your-password"   // use 0 for an open network
-//   2. Set MQTT_BROKER, SITE_CODE and CLIENT_ID below.
-//
-// The XBee S6B has no TLS support in this library: use plain MQTT (1883).
-// ============================================================
-
 #include "arduino_secrets.h"
 #include <Adafruit_SHT4x.h>
 #include <HydroServerMQTTClient.h>
@@ -27,8 +5,8 @@
 #include <modems/DigiXbeeS6B.h>
 
 // ---- Configuration -------------------------------------------------------
-// Prefer a hostname. If you use an IP address, the XBee's destination
-// address (DL) may also need updating in XCTU.
+// Prefer a hostname. If you use an IP address, you need to update DL of Xbee
+// s6B from XCTU or other software.
 const char *MQTT_BROKER = "test.mosquitto.org";
 const char *SITE_CODE = "uwrl";
 const char *CLIENT_ID = "mayfly-xbee-01";
@@ -49,8 +27,7 @@ HydroServerMQTTClient mqttClient(*modem.createClient(), MQTT_BROKER);
 
 Adafruit_SHT4x sht4;
 
-Observation airTemperature = {"air_temperature",
-                              "YOUR-AIR-TEMPERATURE-DATASTREAM-UUID", "sht4x"};
+Observation airTemperature = {"YOUR-AIR-TEMPERATURE-DATASTREAM-UUID"};
 
 unsigned long lastPublishMs = 0;
 
@@ -99,7 +76,7 @@ void setup() {
 
   // Does nothing on the XBee, but keeps the sketch the same shape as the
   // ESP32 version
-  modem.extraSetupForMQTT();
+  modem.enablePassiveReceiveMode();
 
   mqttClient.setSiteCode(SITE_CODE);
   mqttClient.setClientID(CLIENT_ID);

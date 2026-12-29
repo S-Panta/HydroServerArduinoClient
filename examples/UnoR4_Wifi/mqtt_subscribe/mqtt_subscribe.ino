@@ -1,23 +1,3 @@
-// ============================================================
-// mqtt_subscribe.ino
-//
-// Arduino Uno R4 WiFi: publish two simulated observations (temperature and
-// pH) every 30 seconds AND print values received on two subscribed topics.
-//
-// Hardware:  Arduino Uno R4 WiFi
-// Libraries: HydroServerArduinoClient, ArduinoMqttClient, ArduinoJson,
-//            NTPClient
-//
-// Before uploading:
-//   1. Create arduino_secrets.h next to this sketch with
-//        #define WIFI_SSID "your-network"
-//        #define WIFI_PASS "your-password"
-//   2. Set MQTT_BROKER, SITE_CODE, CLIENT_ID and the subscribed topics below.
-//
-// subscribe("a/b/c") subscribes to <siteCode>/a/b/c. Incoming messages are
-// expected to be observation JSON payloads, like the ones this library sends.
-// ============================================================
-
 #include "arduino_secrets.h"
 #include <HydroServerMQTTClient.h>
 #include <NTPClient.h>

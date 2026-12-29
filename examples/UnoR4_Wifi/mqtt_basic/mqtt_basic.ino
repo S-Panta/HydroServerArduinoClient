@@ -1,26 +1,3 @@
-// ============================================================
-// mqtt_basic.ino
-//
-// Arduino Uno R4 WiFi: connect to Wi-Fi, set the on-board RTC from NTP,
-// connect to an MQTT broker and publish two simulated observations
-// (temperature and pH) every 30 seconds.
-//
-// Hardware:  Arduino Uno R4 WiFi
-// Libraries: HydroServerArduinoClient, ArduinoMqttClient, ArduinoJson,
-//            NTPClient
-//
-// Before uploading:
-//   1. Create arduino_secrets.h next to this sketch with
-//        #define WIFI_SSID "your-network"
-//        #define WIFI_PASS "your-password"
-//   2. Set MQTT_BROKER, SITE_CODE and CLIENT_ID below.
-//   3. Replace the datastream IDs with the UUIDs from your HydroServer
-//      datastreams.
-//
-// Observations are published to: <siteCode>/<clientId>/<sensorId>/<property>
-// e.g. uwrl/uno-r4-publisher/temp-sensor-1/temperature
-// ============================================================
-
 #include "arduino_secrets.h"
 #include <HydroServerMQTTClient.h>
 #include <NTPClient.h>

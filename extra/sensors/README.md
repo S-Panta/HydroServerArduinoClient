@@ -1,4 +1,4 @@
-# DTS12 and CS451 Support for ModularSensors
+#DTS12 and CS451 Support for ModularSensors
 ModularSensors does not include drivers for FTS DTS12 turbidity sensor or CS451 pressure transducer. This folder provides them. Both sensors communicate over SDI-12 and were tested on an EnviroDIY Mayfly using the Arduino IDE.
 | Sensor | Files | Measures |
 |---|---|---|
