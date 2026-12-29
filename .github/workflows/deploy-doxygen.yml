@@ -1,19 +1,32 @@
 name: Deploy docs using Doxygen
+
 on:
   push:
     branches:
-      - main 
-    
+      - main
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+
     steps:
-      - uses: DenverCoder1/doxygen-github-pages-action@v2.0.0
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Doxygen and Graphviz
+        run: |
+          sudo apt-get update && sudo apt-get install -y graphviz
+          wget https://github.com/doxygen/doxygen/releases/download/Release_1_9_6/doxygen-1.9.6.linux.bin.tar.gz
+          tar -xzf doxygen-1.9.6.linux.bin.tar.gz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/doxygen-1.9.6/bin" >> "$GITHUB_PATH"
+
+      - name: Generate docs
+        run: bash build_docs.sh
+
+      - name: Deploy to gh-pages branch
+        uses: JamesIves/github-pages-deploy-action@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
           branch: gh-pages
-          folder: docs/doxygen
-          config_file: Doxyfile
-          doxygen_version: 1.9.6
+          folder: docs/doxygen/html
