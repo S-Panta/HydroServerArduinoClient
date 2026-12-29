@@ -17,3 +17,4 @@ jobs:
           folder: docs/doxygen
           config_file: Doxyfile
           doxygen_version: 1.9.6
+          target_folder: docs
