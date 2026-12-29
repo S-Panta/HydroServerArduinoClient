@@ -14,7 +14,7 @@ cd ~/Documents/Arduino/libraries
 git clone https://github.com/S-Panta/HydroServerArduinoClient.git
 ```
 
-2. Then install `ArduinoJson` (v7 or later), `ArduinoMqttClient` and `ArduinoHttpClient` from the Arduino Library Manager.
+2. Then install `ArduinoJson`, `ArduinoMqttClient` and `ArduinoHttpClient` from the Arduino Library Manager.
 
 If you are using Mayfly datalogger, follow the instruction of step 3. For Arduino Uno, step 3 can be skipped. 
 3. Install TinyGSM and StreamDebugger from EnviroDIY Github Repository. You can either download and unzip them in the Arduino libraries folder or git clone.
