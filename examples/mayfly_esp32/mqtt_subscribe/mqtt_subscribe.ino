@@ -1,24 +1,3 @@
-// ============================================================
-// mqtt_subscribe.ino
-//
-// EnviroDIY Mayfly + ESP32 Wi-Fi Bee: publish a simulated temperature
-// observation every 10 seconds AND print values received on two subscribed
-// topics.
-//
-// Hardware:  EnviroDIY Mayfly v1.x, ESP32 Bee (Espressif AT firmware)
-// Libraries: HydroServerArduinoClient, ArduinoMqttClient, ArduinoJson,
-//            EnviroDIY TinyGSM fork, StreamDebugger, Sodaq_DS3231
-//
-// Before uploading:
-//   1. Create arduino_secrets.h next to this sketch with
-//        #define WIFI_SSID "your-network"
-//        #define WIFI_PASS "your-password"   // use 0 for an open network
-//   2. Set MQTT_BROKER, SITE_CODE, CLIENT_ID and the subscribed topics below.
-//
-// subscribe("a/b/c") subscribes to <siteCode>/a/b/c. Incoming messages are
-// expected to be observation JSON payloads, like the ones this library sends.
-// ============================================================
-
 #include "arduino_secrets.h"
 #include <HydroServerMQTTClient.h>
 #include <Sodaq_DS3231.h>
@@ -98,7 +77,7 @@ void setup() {
   Serial.println(getISO8601Time());
 
   // Required on the ESP32 before opening an MQTT connection
-  modem.extraSetupForMQTT();
+  modem.enablePassiveReceiveMode();
 
   mqttClient.setSiteCode(SITE_CODE);
   mqttClient.setClientID(CLIENT_ID);

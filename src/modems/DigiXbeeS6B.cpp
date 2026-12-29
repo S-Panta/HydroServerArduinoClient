@@ -89,7 +89,7 @@ uint32_t DigiXbeeS6B::getNISTTime() {
   }
 }
 
-void DigiXbeeS6B::extraSetupForMQTT() {
+void DigiXbeeS6B::enablePassiveReceiveMode() {
   // Nothing needed yet. If it turns out to be, this is where ATDL and the
   // port would be set before opening the TCP connection.
 }

@@ -1,26 +1,3 @@
-// ============================================================
-// dts12_with_mqtt_publish.ino
-//
-// EnviroDIY Mayfly + ESP32 Wi-Fi Bee + FTS DTS-12 turbidity sensor: every
-// logging interval, wake up, read median turbidity, turbidity variance and
-// water temperature over SDI-12, publish them over MQTT, then sleep.
-//
-// Hardware:  EnviroDIY Mayfly v1.x, ESP32 Bee (Espressif AT firmware),
-//            FTS DTS-12 on SDI-12 (data pin 7, switched power pin 22)
-// Libraries: HydroServerArduinoClient, ArduinoMqttClient, ArduinoJson,
-//            EnviroDIY TinyGSM fork, StreamDebugger,
-//            EnviroDIY ModularSensors (and its dependencies)
-//
-// Before uploading:
-//   1. Install the DTS-12 driver into ModularSensors and add the SDI-12
-//      settings it needs; see extra/sensors/README.md.
-//   2. Give the DTS-12 a unique SDI-12 address (it ships as 0).
-//   3. Create arduino_secrets.h next to this sketch with
-//        #define WIFI_SSID "your-network"
-//        #define WIFI_PASS "your-password"   // use 0 for an open network
-//   4. Set MQTT_BROKER, SITE_CODE, LOGGER_ID and the datastream IDs below.
-// ============================================================
-
 // Include ModularSensors before the other libraries
 #include <ModularSensors.h>
 
@@ -29,17 +6,20 @@
 #include <Sodaq_DS3231.h>
 #include <modems/ESP32Bee.h>
 
-// ---- Configuration -------------------------------------------------------
+// These credentials are from arduino_secrets.h
+const char *wifi = WIFI_SSID;
+const char *pass = WIFI_PASS; // skip this line if your network doesn't need
+// password.
+
 const char *MQTT_BROKER = "test.mosquitto.org";
+// site code and logger id would be part of MQTT publish topic
 const char *SITE_CODE = "uwrl";
-// Used as the ModularSensors logger ID and as the MQTT client ID
 const char *LOGGER_ID = "mayfly-dts12";
 
 // One DTS-12 reading takes about 50 s, so use at least 2 minutes
 const int8_t LOGGING_INTERVAL_MINUTES = 10;
 const int8_t TIME_ZONE = 0; // keep the logger in UTC
 
-// ---- Mayfly pins ---------------------------------------------------------
 const int32_t SERIAL_BAUD = 115200;
 const int8_t GREEN_LED = 8;
 const int8_t RED_LED = 9;
@@ -49,7 +29,6 @@ const int8_t SD_CARD_POWER_PIN = -1;
 const int8_t SD_CARD_SS_PIN = 12;
 const int8_t SENSOR_POWER_PIN = 22; // switched 12 V sensor power
 
-// ---- Modem ---------------------------------------------------------------
 HardwareSerial &beeSerial = Serial1; // Bee socket serial port
 const int8_t BEE_POWER_PIN = 18;     // Bee socket power pin on Mayfly v1.x
 const uint32_t BEE_BAUD = 57600;     // ESP32 AT firmware baud rate
@@ -57,7 +36,6 @@ const uint32_t BEE_BAUD = 57600;     // ESP32 AT firmware baud rate
 ESP32Bee modem(beeSerial, BEE_POWER_PIN);
 HydroServerMQTTClient mqttClient(*modem.createClient(), MQTT_BROKER);
 
-// ---- Sensors -------------------------------------------------------------
 #include <sensors/ProcessorStats.h>
 ProcessorStats mcuBoard("v1.1"); // Mayfly board version
 
@@ -71,8 +49,6 @@ const uint8_t DTS12_READINGS_TO_AVERAGE = 1;
 DTS12 dts12(DTS12_SDI12_ADDRESS, SENSOR_POWER_PIN, SDI12_DATA_PIN,
             DTS12_READINGS_TO_AVERAGE);
 
-// Named pointers to the variables we publish, so the code below does not
-// depend on their position in variableList.
 Variable *turbidityVariance = new DTS12_Variance(&dts12);
 Variable *turbidityMedian = new DTS12_Median_Turbidity(&dts12);
 Variable *waterTemperature = new DTS12_Temp(&dts12);
@@ -90,8 +66,7 @@ const int VARIABLE_COUNT = sizeof(variableList) / sizeof(variableList[0]);
 VariableArray varArray;
 Logger dataLogger;
 
-// ---- Observations --------------------------------------------------------
-// observedProperty, datastreamId (from HydroServer), sensorId
+// make struct for each observation
 Observation turbidityMedianObs = {
     "turbidity_median", "01a0f8c1-035d-7eb6-8125-35db98effc88", "dts12"};
 Observation turbidityVarianceObs = {
@@ -104,8 +79,7 @@ Observation *observations[] = {&turbidityMedianObs, &turbidityVarianceObs,
 const uint8_t OBSERVATION_COUNT =
     sizeof(observations) / sizeof(observations[0]);
 
-// ---- Helpers -------------------------------------------------------------
-// Reconnects Wi-Fi and the broker if either dropped while asleep.
+// function to test and reconect MQTT connection
 void ensureConnected() {
   if (mqttClient.isConnected()) {
     return;
@@ -140,7 +114,6 @@ void publishCycle() {
   }
 }
 
-// ---- Sketch --------------------------------------------------------------
 void setup() {
   Serial.begin(SERIAL_BAUD);
   Serial.print(F("Running on logger "));
@@ -153,11 +126,11 @@ void setup() {
 
   beeSerial.begin(BEE_BAUD);
   modem.powerUp();
-  delay(1000); // give the ESP32 time to boot
+  delay(1000);
 
   if (modem.connectToInternet(WIFI_SSID, WIFI_PASS)) {
     Serial.println(F("Wi-Fi connected"));
-    // getNISTTime() returns seconds since 2000-01-01, the DS3231's epoch
+    // setup rtc clock from nist time server
     rtc.begin();
     rtc.setDateTime(modem.getNISTTime());
     Serial.println(F("Clock set from NTP"));
@@ -165,14 +138,12 @@ void setup() {
     Serial.println(F("Wi-Fi connection failed, will retry each interval"));
   }
 
-  // Required on the ESP32 before opening an MQTT connection
-  modem.extraSetupForMQTT();
-
+  // for esp32, this function is needed before opening mqtt connection
+  modem.enablePassiveReceiveMode();
+  // mqtt related configuration
   mqttClient.setSiteCode(SITE_CODE);
   mqttClient.setClientID(LOGGER_ID);
   mqttClient.setLastWill("offline");
-  // Longer than the logging interval, so the broker doesn't drop the
-  // connection while the logger sleeps
   mqttClient.setKeepAliveInterval(LOGGING_INTERVAL_MINUTES * 60 + 60);
 
   if (mqttClient.connectToBroker()) {
@@ -188,9 +159,10 @@ void setup() {
                            BUTTON_PIN, GREEN_LED);
 
   varArray.begin(VARIABLE_COUNT, variableList);
-  // Take 5 readings right after start-up to check the sensor; set to 0 in
-  // the field
-  dataLogger.setStartupMeasurements(5);
+
+  // Set the number of startup measurements taken before following the
+  // configured measurement frequency.
+  dataLogger.setStartupMeasurements(0);
   dataLogger.begin(LOGGER_ID, LOGGING_INTERVAL_MINUTES, &varArray);
 
   Serial.println(F("Setting up sensors"));

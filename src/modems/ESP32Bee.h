@@ -24,7 +24,7 @@
  *
  * Handles both plain TCP and TLS, so it works for MQTT, HTTP and HTTPS.
  * The ESP32 needs one extra step after joining Wi-Fi: call
- * extraSetupForMQTT() before MQTT, or extraSetupForHTTPS() before HTTPS.
+ * enablePassiveReceiveMode() before MQTT, or extraSetupForHTTPS() before HTTPS.
  *
  * @code
  * ESP32Bee modem(Serial1, 18);
@@ -33,7 +33,7 @@
  * void setup() {
  *   Serial1.begin(57600);
  *   modem.connectToInternet(WIFI_SSID, WIFI_PASS);
- *   modem.extraSetupForMQTT();
+ *   modem.enablePassiveReceiveMode();
  *   // ...then set up and connect mqttClient
  * }
  * @endcode
@@ -99,7 +99,7 @@ public:
    * (SNI) to pick the right certificate, and the ESP32 doesn't send it
    * unless told to. This sets the host name and opens the TLS connection.
    *
-   * It also does what extraSetupForMQTT() does, so you don't need both.
+   * It also does what enablePassiveReceiveMode() does, so you don't need both.
    * Call it after connectToInternet().
    *
    * @param host Server host name, such as `playground.hydroserver.org`.
@@ -113,7 +113,7 @@ public:
    * Without this, the connection to the broker opens but then stalls. Call
    * it after connectToInternet() and before connecting to the broker.
    */
-  void extraSetupForMQTT() override;
+  void enablePassiveReceiveMode() override;
 
   /// @return The Bee's Wi-Fi MAC address in upper case, or an empty string
   /// if the modem didn't answer.

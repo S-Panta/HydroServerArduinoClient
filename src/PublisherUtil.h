@@ -1,25 +1,8 @@
 /**
  * @file PublisherUtil.h
  * @author Sabin Panta
- * @brief The Observation struct and the JSON payload both clients send.
  *
  * Part of the HydroServerArduinoClient library
- */
-
-/**
- * @defgroup observations Observations
- * @brief Describing a sensor reading and turning it into SensorThings JSON.
- */
-
-/**
- * @defgroup clients Clients
- * @brief Sending observations to HydroServer over HTTP(S), or to an MQTT
- * broker.
- */
-
-/**
- * @defgroup modems Mayfly modems
- * @brief Wrappers for the Wi-Fi Bees that plug into the EnviroDIY Mayfly.
  */
 
 #ifndef SRC_PUBLISHERUTIL_H_
@@ -29,58 +12,67 @@
 #include <ArduinoJson.h>
 
 /**
- * @brief A single sensor measurement to send to HydroServer.
+ * @brief An observation is a struct that defines a single measurement of a
+ * sensor.
+ *
+ * It consists of the observed property, the datastream ID from HydroServer,
+ * the ID of the sensor that does the measurement, and a value that quantifies
+ * the environmental property.
+ *
+ * An observation in Sensorthings APi is defined as single sensor reading.
+ * https://developers.sensorup.com/docs/#observations
+ *
+ * The datastream ID tells HydroServer where the measured data belongs to. The
+ * observed property and sensor ID are mainly used for MQTT topic construction,
+ * so they are not needed for HTTP.
  *
  * @ingroup observations
  */
 struct Observation {
-  // The variable name that's being measured. See ODM2 Vocabulary
+  // Variable being measured (used for MQTT topic construction).
   const char *observedProperty;
-  // datastream id from HydroServer
+
+  // HydroServer Datastream ID.
   const char *datastreamId;
-  // sensor id that's measuring the variable
+
+  // Sensor identifier (used for MQTT topic construction).
   const char *sensorId;
-  /// The reading itself. `NAN` until you set it.
+
+  // Measurement value.
   double value;
 
   /**
-   * @brief Creates an observation.
+   * @brief Creates an observation struct.
    *
-   * @param observedProperty What is measured, such as `"temperature"`.
-   * @param datastreamId HydroServer datastream UUID.
-   * @param sensorId Your name for the physical sensor.
-   * @param value The reading. Usually left out here and set before each
-   * publish.
+   * @param datastreamId HydroServer datastream ID.
+   * @param observedProperty Variable being measured (optional for HTTP).
+   * @param sensorId Sensor identifier (optional for HTTP).
+   * @param value Measurement value.
    */
   Observation(const char *observedProperty, const char *datastreamId,
               const char *sensorId, double value = NAN)
       : observedProperty(observedProperty), datastreamId(datastreamId),
         sensorId(sensorId), value(value) {}
+
+  // For HTTP, there is no need to provide sensor id or observedproperty name
+  Observation(const char *datastreamId, double value = NAN)
+      : observedProperty(nullptr), datastreamId(datastreamId),
+        sensorId(nullptr), value(value) {}
 };
 
 /**
- * @brief Builds the SensorThings JSON that both clients send.
+ * @brief This build the payload as defined by OGC Sensorthing API for a single
+ * observation.
+ * https://docs.ogc.org/is/18-088/18-088.html#requirement-observation-properties
  * @ingroup observations
  */
 namespace ObservationPayload {
 /**
- * @brief Turns an observation into SensorThings JSON.
+ * @brief Parse observation struct and time to JSON as defined by Sensorthings
+ * API.
  *
- * The result looks like this:
- * @code{.json}
- * {
- *   "Datastream": { "@iot.id": "<datastreamId>" },
- *   "result": 21.7,
- *   "phenomenonTime": "2026-09-23T18:30:00Z"
- * }
- * @endcode
- *
- * You don't normally need to call this yourself. Both clients call it when
- * publishing.
- *
- * @param observation The reading to serialize.
- * @param phenomenonTime When the reading was taken, as an ISO 8601 UTC
- * string.
+ * @param observation
+ * @param phenomenonTime UTC timestamp of the measurement.
  * @return The JSON payload.
  */
 inline String serialize(const Observation &observation,

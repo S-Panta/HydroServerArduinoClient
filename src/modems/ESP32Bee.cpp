@@ -58,7 +58,7 @@ uint32_t ESP32Bee::getNISTTime() {
   return currentdateTime;
 }
 
-void ESP32Bee::extraSetupForMQTT() {
+void ESP32Bee::enablePassiveReceiveMode() {
   // Passive receive mode: incoming data waits in the ESP32's buffer until
   // TinyGSM asks for it. Has to be set before a TCP connection opens.
   // https://docs.espressif.com/projects/esp-at/en/release-v2.4.0.0/esp32/AT_Command_Set/TCP-IP_AT_Commands.html#at-ciprecvmode-query-set-socket-receiving-mode
@@ -66,7 +66,7 @@ void ESP32Bee::extraSetupForMQTT() {
 }
 
 void ESP32Bee::extraSetupForHTTPS(const char *host, const int port) {
-  // Some HTTPS servers, like the HydroServer playground, host several domains
+  // Some HTTPS servers like the HydroServer host several domains
   // on one IP address. The modem has to send the host name during the TLS
   // handshake (SNI) so the server presents the right certificate. Without it
   // the connection can fail even though DNS and TCP both work.

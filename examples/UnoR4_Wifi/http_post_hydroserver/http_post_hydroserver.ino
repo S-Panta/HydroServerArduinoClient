@@ -15,12 +15,10 @@
 #include <WiFiS3.h>
 #include <WiFiUdp.h>
 
-// For open network with only username, you don't need to define password in
-// arduino_secrets.h
+// These credentials are from arduino_secrets.h
 const char *wifi = WIFI_SSID;
-// const char *pass = WIFI_PASS; //skip this line if your network doesn't need
+const char *pass = WIFI_PASS; // skip this line if your network doesn't need
 // password.
-
 const char *apiKey = PLAYGROUND_API_KEY;
 
 const char *SERVER_HOST = "playground.hydroserver.org";
@@ -33,15 +31,13 @@ const unsigned long PUBLISH_INTERVAL_MS = 15000;
 
 // Port 443 needs a TLS client
 WiFiSSLClient sslClient;
-HydroServerHTTPClient hsClient(sslClient, SERVER_HOST, SERVER_PORT,
-                               PLAYGROUND_API_KEY);
+HydroServerHTTPClient hsClient(sslClient, SERVER_HOST, SERVER_PORT, apiKey);
 
 WiFiUDP ntpUDP;
 NTPClient timeClient(ntpUDP, "pool.ntp.org");
 
-Observation temperature = {"temperature", TEMPERATURE_DATASTREAM_ID,
-                           "temp-sensor-1"};
-Observation humidity = {"humidity", HUMIDITY_DATASTREAM_ID, "humidity_sensor"};
+Observation temperature = {TEMPERATURE_DATASTREAM_ID};
+Observation humidity = {HUMIDITY_DATASTREAM_ID};
 // make array of observation only when you have more than one observation being
 // measured at same timestamp
 Observation *observations[] = {&temperature, &humidity};
@@ -63,9 +59,9 @@ const char *getISO8601Time() {
 
 void connectWiFi() {
   Serial.print("Connecting to Wi-Fi ");
-  // WiFi.begin(wifi, pass);
+  WiFi.begin(wifi, pass);
   // if your wifi network doesn't need password,
-  WiFi.begin(wifi);
+  // WiFi.begin(wifi);
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
     Serial.print(".");
@@ -101,7 +97,6 @@ bool checkDatastream(const char *id) {
   return true;
 }
 
-// ---- Sketch --------------------------------------------------------------
 void setup() {
   Serial.begin(115200);
   while (!Serial && millis() < 5000) {
@@ -134,28 +129,27 @@ void loop() {
   if (millis() - lastPublishMs >= PUBLISH_INTERVAL_MS) {
     lastPublishMs = millis();
 
-    // Simulated reading: replace with your own sensor code
+    // // Simulated reading: replace with your own sensor code
+    // temperature.value = random(1500, 3000) / 100.0;
+    // if (hsClient.publishObservation(temperature, getISO8601Time())) {
+    //   Serial.println("Observation posted");
+    //   Serial.println(temperature.value);
+    // } else {
+    //   Serial.print("Post failed, server replied: ");
+    //   Serial.println(hsClient.getLastResponseBody());
+    // }
+
+    // or if you have multiple sensor measuring multiple observations
     temperature.value = random(1500, 3000) / 100.0;
-    if (hsClient.publishObservation(temperature, getISO8601Time())) {
+    humidity.value = random(3000, 8000) / 100.0;
+    if (hsClient.publishAll(observations, OBSERVATION_COUNT,
+                            getISO8601Time())) {
       Serial.println("Observation posted");
       Serial.println(temperature.value);
+      Serial.println(humidity.value);
     } else {
       Serial.print("Post failed, server replied: ");
       Serial.println(hsClient.getLastResponseBody());
     }
-
-    // // or if you have multiple sensor measuring multiple observations
-    // temperature.value = random(1500, 3000) / 100.0;
-    // humidity.value    = random(3000, 8000) / 100.0;
-    // if(hsClient.publishAll(observations,OBSERVATION_COUNT,getISO8601Time()))
-    // {
-    //   Serial.println("Observation posted");
-    //   Serial.println(temperature.value);
-    //   Serial.println(humidity.value);
-    // }
-    // else {
-    //   Serial.print("Post failed, server replied: ");
-    //   Serial.println(hsClient.getLastResponseBody());
-    // }
   }
 }

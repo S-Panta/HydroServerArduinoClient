@@ -111,10 +111,9 @@ public:
   void setClientID(const char *clientId);
 
   /**
-   * @brief Sets mqtt connect config for mqtt publish and lwt.
+   * @brief Sets MQTT connect config for publish and lwt.
    *
    * By default qos will be 0 and dup flag is set to false.
-   * Use this setter before you connect to broker
    *
    * @param retain If retain is true, the message published in the topic will
    * remain until it get replaced with new message
@@ -127,9 +126,9 @@ public:
   /**
    * @brief Sets the last will message
    *
-   * The message goes to `siteCode/clientId/lwt`, so call setSiteCode() and
-   * setClientID() first, and call this before connecting to broker. QoS 1 is
-   * recommended for lwt.
+   * The last will message is published to  to `siteCode/clientId/lwt`, so call
+   * setSiteCode() and setClientID() first, and call this before connecting to
+   * broker. QoS 1 is recommended for lwt.
    *
    * @param payload This includes the payload that is part of lwt message.
    * @return 1 on success, 0 on failure.
