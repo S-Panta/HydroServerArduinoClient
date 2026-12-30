@@ -1,5 +1,5 @@
 #include "arduino_secrets.h"
-#include <HydroServerHTTPClient.h>
+#include <HydroServerClient.h>
 #include <Sodaq_DS3231.h>
 #include <modems/ESP32Bee.h>
 
@@ -10,7 +10,7 @@ const char *TEMP_DATASTREAM_ID = "01a26622-ce71-76c9-a22b-9db47ab1bdaa";
 
 // These credentials are from arduino_secrets.h
 const char *wifi = WIFI_SSID;
-const char *pass = WIFI_PASS; // skip this line if your network doesn't need
+const char *pass = 0; // skip this line if your network doesn't need
 // password.
 const char *apiKey = PLAYGROUND_API_KEY;
 
@@ -47,7 +47,7 @@ void setup() {
   delay(1000); // give the ESP32 time to boot
 
   Serial.println("Connecting to Wi-Fi");
-  if (!modem.connectToInternet(WIFI_SSID, WIFI_PASS)) {
+  if (!modem.connectToInternet(WIFI_SSID,0)) {
     Serial.println("Wi-Fi connection failed");
     while (true) {
     }

@@ -9,7 +9,7 @@
 // ============================================================
 
 #include "arduino_secrets.h"
-#include <HydroServerHTTPClient.h>
+#include <HydroServerClient.h>
 #include <NTPClient.h>
 #include <RTC.h>
 #include <WiFiS3.h>
@@ -17,7 +17,7 @@
 
 // These credentials are from arduino_secrets.h
 const char *wifi = WIFI_SSID;
-const char *pass = WIFI_PASS; // skip this line if your network doesn't need
+// const char *pass = WIFI_PASS; // skip this line if your network doesn't need
 // password.
 const char *apiKey = PLAYGROUND_API_KEY;
 
@@ -59,9 +59,9 @@ const char *getISO8601Time() {
 
 void connectWiFi() {
   Serial.print("Connecting to Wi-Fi ");
-  WiFi.begin(wifi, pass);
+  // WiFi.begin(wifi, pass);
   // if your wifi network doesn't need password,
-  // WiFi.begin(wifi);
+  WiFi.begin(wifi);
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
     Serial.print(".");

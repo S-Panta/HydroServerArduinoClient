@@ -1,16 +1,19 @@
 #include "arduino_secrets.h"
-#include <HydroServerMQTTClient.h>
+#include <HydroServerClient.h>
 #include <Sodaq_DS3231.h>
 #include <modems/ESP32Bee.h>
 
 // ---- Configuration -------------------------------------------------------
-const char *MQTT_BROKER = "192.168.0.101";
+const char *MQTT_BROKER = "raspberrypi1.mypc.usu.edu";
+const char *mqttUserName = MQTT_USER;
+const char *mqttPassword = MQTT_PASSWORD;
 const char *SITE_CODE = "uwrl";
+const char *CLIENT_ID = "mayfly-publisher";
 
 const uint32_t PUBLISH_INTERVAL = 10;
 
 char ssid[] = WIFI_SSID;
-char pass[] = WIFI_PASS;
+// char pass[] = WIFI_PASS;
 
 // ---- Hardware ------------------------------------------------------------
 HardwareSerial &beeSerial = Serial1; // Bee socket serial port
@@ -47,7 +50,7 @@ void setup() {
   delay(1000); // give the ESP32 time to boot
 
   Serial.println("Connecting to Wi-Fi");
-  if (!modem.connectToInternet(ssid, pass)) {
+  if (!modem.connectToInternet(ssid,0)) {
     Serial.println("Wi-Fi connection failed");
     while (true) {
     }
@@ -65,22 +68,22 @@ void setup() {
   // Required on the ESP32 before opening an MQTT connection
   modem.enablePassiveReceiveMode();
 
-  // mqttClient.setSiteCode(SITE_CODE);
-  // mqttClient.setClientID(CLIENT_ID);
+  mqttClient.setSiteCode(SITE_CODE);
+  mqttClient.setClientID(CLIENT_ID);
   mqttClient.setKeepAliveInterval(100);
   mqttClient.setLastWill("this is the end");
+    // Optional: uncomment if your broker needs a username and password
+  mqttClient.setAuthentication(mqttUserName, mqttPassword);
 
   Serial.print("Connecting to MQTT broker ");
   Serial.println(MQTT_BROKER);
   mqttClient.setMqttConnectConfig(true);
-  Serial.println(mqttClient.connectToBroker());
-  Serial.println(mqttClient.getConnectionError());
-  // if (!mqttClient.connectToBroker()) {
-  //   Serial.print("MQTT connection failed, error code: ");
-  //   Serial.println(mqttClient.getConnectionError());
-  //   while (true) {
-  //   }
-  // }
+  if (!mqttClient.connectToBroker()) {
+    Serial.print("MQTT connection failed, error code: ");
+    Serial.println(mqttClient.getConnectionError());
+    while (true) {
+    }
+  }
   Serial.println("Connected to MQTT broker");
   uint32_t epoch = now.getEpoch();
   temperature.value = random(200, 251) / 10.0;

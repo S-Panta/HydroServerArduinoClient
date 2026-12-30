@@ -3,7 +3,7 @@
  * @author Sabin Panta
  * @brief Implementation of HydroServerMQTTClient.
  *
- * Part of the HydroServerArduinoClient library.
+ * Part of the HydroServerClient library.
  */
 
 #include "HydroServerMQTTClient.h"

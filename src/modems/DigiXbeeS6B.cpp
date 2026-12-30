@@ -3,7 +3,7 @@
  * @author Sabin Panta
  * @brief Implementation of DigiXbeeS6B.
  *
- * Part of the HydroServerArduinoClient library
+ * Part of the HydroServerClient library
  */
 
 #ifdef ARDUINO_ARCH_AVR

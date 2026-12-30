@@ -1,5 +1,5 @@
 #include "arduino_secrets.h"
-#include <HydroServerMQTTClient.h>
+#include <HydroServerClient.h>
 #include <NTPClient.h>
 #include <RTC.h>
 #include <WiFiS3.h>
@@ -8,9 +8,11 @@
 // ---- Configuration -------------------------------------------------------
 // Broker hostname or IP address. test.mosquitto.org is a public test broker;
 // anyone can read what you publish there.
-const char *MQTT_BROKER = "192.168.0.101";
+const char *MQTT_BROKER = "raspberrypi1.mypc.usu.edu";
+const char *mqttUserName = MQTT_USER;
+const char *mqttPassword = MQTT_PASSWORD;
 char ssid[] = WIFI_SSID;
-char pass[] = WIFI_PASS;
+// char pass[] = WIFI_PASS;
 
 // First two parts of every topic. Use your HydroServer site code and a
 // short, unique, lowercase ID for this device.
@@ -58,9 +60,9 @@ const char *getISO8601Time() {
 
 void connectWiFi() {
   Serial.print("Connecting to Wi-Fi ");
-  WiFi.begin(wifi, pass);
+  // WiFi.begin(ssid, pass);
   // if your wifi network doesn't need password,
-  // WiFi.begin(wifi);
+  WiFi.begin(ssid);
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
     Serial.print(".");
@@ -107,7 +109,7 @@ void setup() {
   mqttClient.setLastWill("offline");
 
   // Optional: uncomment if your broker needs a username and password
-  // mqttClient.setAuthentication("username", "password");
+  mqttClient.setAuthentication(mqttUserName, mqttPassword);
 
   Serial.print("Connecting to MQTT broker ");
   Serial.println(MQTT_BROKER);

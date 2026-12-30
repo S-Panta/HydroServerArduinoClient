@@ -2,7 +2,7 @@
  * @file PublisherUtil.h
  * @author Sabin Panta
  *
- * Part of the HydroServerArduinoClient library
+ * Part of the HydroServerClient library
  */
 
 #ifndef SRC_PUBLISHERUTIL_H_
