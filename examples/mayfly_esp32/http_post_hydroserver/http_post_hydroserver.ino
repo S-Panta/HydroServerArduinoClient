@@ -1,5 +1,5 @@
 #include "arduino_secrets.h"
-#include <HydroServerHTTPClient.h>
+#include <HydroServerClient.h>
 #include <Sodaq_DS3231.h>
 #include <modems/ESP32Bee.h>
 

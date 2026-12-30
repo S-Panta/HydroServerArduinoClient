@@ -3,7 +3,7 @@
  * @author Sabin Panta
  * @brief MQTT client that publishes sensor measurements to a broker.
  *
- * Part of the HydroServerArduinoClient library
+ * Part of the HydroServerClient library
  */
 
 #ifndef SRC_HYDROSERVERMQTTCLIENT_H_
@@ -370,7 +370,7 @@ private:
   uint8_t _qos = 1;
   bool _retain = true;
   bool _dup = false;
-  const char *_sitecode = "river";
+  const char *_sitecode = "site1";
   float _latestValue;
   char _observationTopic[256];
   char _lastWillTopic[128];

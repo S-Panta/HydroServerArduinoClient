@@ -1,5 +1,5 @@
-# HydroServerArduinoClient
-HydroServerArduinoClient is a wrapper built on top of the [ArduinoMqttClient](https://github.com/arduino-libraries/ArduinoMqttClient) and [ArduinoHttpClient](https://github.com/arduino-libraries/ArduinoHttpClient) libraries. It provides a simple interface for sending sensor observations from Arduino-based field loggers to [HydroServer](https://github.com/hydroserver2) over HTTP(S) or to MQTT broker via MQTT.
+# HydroServerClient
+HydroServerClient is an Arduino wrapper built on top of the [ArduinoMqttClient](https://github.com/arduino-libraries/ArduinoMqttClient) and [ArduinoHttpClient](https://github.com/arduino-libraries/ArduinoHttpClient) libraries. It provides a simple interface for sending sensor observations from Arduino-based field loggers to [HydroServer](https://github.com/hydroserver2) over HTTP(S) or to MQTT broker via MQTT.
 
 
 - **`HydroServerHTTPClient`** post observation to any running instances of HydroServer.
@@ -11,7 +11,7 @@ HydroServerArduinoClient is a wrapper built on top of the [ArduinoMqttClient](ht
 
 ```bash
 cd ~/Documents/Arduino/libraries   
-git clone https://github.com/S-Panta/HydroServerArduinoClient.git
+git clone https://github.com/S-Panta/HydroServerClient.git
 ```
 
 2. Then install `ArduinoJson`, `ArduinoMqttClient` and `ArduinoHttpClient` from the Arduino Library Manager.
@@ -47,13 +47,13 @@ Make sure to add arduino_secrets.h to your .gitignore file so your credentials a
 This example describes how to send measurement using Arduino UnoR4 via MQTT to a MQTT broker.
 ```cpp
 #include <WiFiS3.h>
-#include <HydroServerMQTTClient.h>
+#include <HydroServerClient.h>
 #include "arduino_secrets.h"
 
 const char *MQTT_BROKER = "test.mosquitto.org";   // public test broker
 
 WiFiClient wifiClient;
-HydroServerMQTTClient mqttClient(wifiClient, MQTT_BROKER);   // port defaults to 1883
+HydroServerClient mqttClient(wifiClient, MQTT_BROKER);   // port defaults to 1883
 
 Observation temperature = {"temperature", "<datastream-uuid>", "temp-sensor-1"};
 
@@ -97,7 +97,7 @@ This example describes how to send measurement using Arduino UnoR4 via HTTP to a
 
 ```cpp
 #include <WiFiS3.h>
-#include <HydroServerHTTPClient.h>
+#include <HydroServerClient.h>
 #include "arduino_secrets.h"
 
 WiFiSSLClient sslClient;   // port 443 needs a TLS client
@@ -182,7 +182,7 @@ Because the site code and client ID are part of every topic, call `setSiteCode()
 On the Mayfly, the Wi-Fi Bee is controlled with AT commands over `Serial1`. See the example on how to work with your Mayfly and ESP32Bee. If you are not sure about the baud rate for Esp32, call `detectBaud()` function. The baud rate for XbeeS6B is always 9600.
 
 ```cpp
-#include <HydroServerMQTTClient.h>
+#include <HydroServerClient.h>
 #include <Sodaq_DS3231.h>
 #include <modems/ESP32Bee.h>   // or <modems/DigiXbeeS6B.h>
 #include "arduino_secrets.h"
@@ -214,7 +214,7 @@ The XBee S6B can't do TLS, so use plain MQTT or HTTP with it.
 
 ## SDI-12 sensor drivers for the Mayfly
 
-`extra/sensors/` has [ModularSensors](https://github.com/EnviroDIY/ModularSensors) drivers for two SDI-12 sensors: FTS DTS-12 turbidity sensor (`DTS12.h`, `DTS12.cpp`) and the Campbell Scientific CS451 pressure transducer (`CS451.h`, `CS451.cpp`).
+`extras/sensors/` has [ModularSensors](https://github.com/EnviroDIY/ModularSensors) drivers for two SDI-12 sensors: FTS DTS-12 turbidity sensor (`DTS12.h`, `DTS12.cpp`) and the Campbell Scientific CS451 pressure transducer (`CS451.h`, `CS451.cpp`).
 
 They aren't compiled with this library, because they're built on ModularSensors' own sensor classes. To use them, copy the files into `ModularSensors/src/sensors/`, and include them in your sketch as shown below:
 

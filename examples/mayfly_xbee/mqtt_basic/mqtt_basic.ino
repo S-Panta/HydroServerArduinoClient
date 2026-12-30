@@ -1,6 +1,6 @@
 #include "arduino_secrets.h"
 #include <Adafruit_SHT4x.h>
-#include <HydroServerMQTTClient.h>
+#include <HydroServerClient.h>
 #include <Sodaq_DS3231.h>
 #include <modems/DigiXbeeS6B.h>
 

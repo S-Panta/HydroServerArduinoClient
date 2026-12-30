@@ -1,5 +1,5 @@
 #include "arduino_secrets.h"
-#include <HydroServerMQTTClient.h>
+#include <HydroServerClient.h>
 #include <NTPClient.h>
 #include <RTC.h>
 #include <WiFiS3.h>

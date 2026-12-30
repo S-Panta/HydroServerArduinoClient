@@ -1,7 +1,7 @@
 #include <ModularSensors.h>
 
 #include "arduino_secrets.h"
-#include <HydroServerMQTTClient.h>
+#include <HydroServerClient.h>
 #include <Sodaq_DS3231.h>
 #include <modems/ESP32Bee.h>
 

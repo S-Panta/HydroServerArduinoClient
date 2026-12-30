@@ -3,7 +3,7 @@
  * @author Sabin Panta
  * @brief Base class for the Mayfly Wi-Fi Bee modems.
  *
- * Part of the HydroServerArduinoClient library
+ * Part of the HydroServerClient library
  */
 #ifndef SRC_MODEMS_MODEM_H_
 #define SRC_MODEMS_MODEM_H_

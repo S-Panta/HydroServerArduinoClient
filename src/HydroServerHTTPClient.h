@@ -4,7 +4,7 @@
  * @brief HTTP(S) client that posts observations to HydroServer's
  * SensorThings API.
  *
- * Part of the HydroServerArduinoClient library
+ * Part of the HydroServerClient library
  */
 
 #ifndef SRC_HYDROSERVERHTTPCLIENT_H_

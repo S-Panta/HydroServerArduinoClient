@@ -3,7 +3,7 @@
  * @author Sabin Panta
  * @brief Modem wrapper for the Espressif ESP32 Wi-Fi Bee on the Mayfly.
  *
- * Part of the HydroServerArduinoClient library
+ * Part of the HydroServerClient library
  */
 #ifdef ARDUINO_ARCH_AVR
 #ifndef SRC_MODEMS_ESP32BEE_H_
