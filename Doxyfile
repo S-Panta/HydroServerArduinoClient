@@ -1,5 +1,5 @@
 PROJECT_NAME = "HydroServerClient"
-PROJECT_NUMBER = 1.0.0
+PROJECT_NUMBER = 1.0.1
 PROJECT_BRIEF = "Arduino client library to send observations to HydroServer via HTTP(S) or to broker via MQTT"
 OUTPUT_DIRECTORY = docs/doxygen
 
