@@ -1,226 +1,251 @@
 # HydroServerClient
-HydroServerClient is an Arduino wrapper built on top of the [ArduinoMqttClient](https://github.com/arduino-libraries/ArduinoMqttClient) and [ArduinoHttpClient](https://github.com/arduino-libraries/ArduinoHttpClient) libraries. It provides a simple interface for sending sensor observations from Arduino-based field loggers to [HydroServer](https://github.com/hydroserver2) over HTTP(S) or to MQTT broker via MQTT.
 
+HydroServerClient is an Arduino library for sending sensor observations to [HydroServer](https://github.com/hydroserver2) over HTTP(S) or MQTT.
 
-- **`HydroServerHTTPClient`** post observation to any running instances of HydroServer.
-- **`HydroServerMQTTClient`** publishes to any MQTT broker.
+The library has been tested on:
+
+- Arduino UNO R4 WiFi
+- [EnviroDIY Mayfly Data Logger v1.1](https://www.envirodiy.org/hardware/boards/mayfly/v1-1/)
 
 ## Installation
 
-1. Clone the library into your Arduino `libraries` folder:
+Open the Arduino IDE Library Manager, search for `HydroServerClient`, and install the library with its dependencies.
 
-```bash
-cd ~/Documents/Arduino/libraries   
-git clone https://github.com/S-Panta/HydroServerClient.git
-```
+Dependencies:
 
-2. Then install `ArduinoJson`, `ArduinoMqttClient` and `ArduinoHttpClient` from the Arduino Library Manager.
+- ArduinoJson
+- ArduinoMqttClient
+- ArduinoHttpClient
 
-If you are using Mayfly datalogger, follow the instruction of step 3. For Arduino Uno, step 3 can be skipped. 
-3. Install TinyGSM and StreamDebugger from EnviroDIY Github Repository. You can either download and unzip them in the Arduino libraries folder or git clone.
+### Arduino UNO R4 WiFi
+
+If you have not used this board before:
+
+1. Go to Tools and select Board and then Boards Manager in your Arduino IDE.
+2. Search for `UNO R4`.
+3. Install Arduino UNO R4 Boards and select them.
+
+The board package includes the Wi-Fi and clock libraries required by the examples.
+
+### EnviroDIY Mayfly
+
+Follow the installation instructions on the [EnviroDIY website](https://www.envirodiy.org/) to set up the Mayfly board support package.
+
+Install the following libraries through Arduino IDE Library Manager:
+
+- `EnviroDIY_DS3231` - required for the real-time clock. Do not install `Sodaq_DS3231` alongside it.
+- `Adafruit SHT4x Library` - required only for the XBee example.
+
+The Mayfly examples also require the following EnviroDIY libraries:
+
+- [TinyGSM](https://github.com/EnviroDIY/TinyGSM)
+- [StreamDebugger](https://github.com/EnviroDIY/StreamDebugger)
+
+You can install these by cloning the repositories directly into your Arduino libraries folder.
+
+Using Git:
 
 ```bash
 cd ~/Documents/Arduino/libraries
+
 git clone https://github.com/EnviroDIY/TinyGSM.git
 git clone https://github.com/EnviroDIY/StreamDebugger.git
 ```
+Restart the Arduino IDE after installation.
 
-## Quick start
-The examples folder contains example sketches showing how to use HydroServerHTTPClient and HydroServerMQTTClient with the Arduino UNO R4 and EnviroDIY Mayfly Data Logger. The Mayfly examples use an ESP32 Bee adapter for Wi-Fi connectivity.
-Wi-Fi credentials, API keys, and MQTT login details should not be hardcoded in your sketch. Store them in a separate file named arduino_secrets.h in the same folder as your sketch.
+## Preparing your sketch
 
-Include this file in your sketch using:
+Create an `arduino_secrets.h` file in your sketch directory:
+
 ```cpp
-  #include "arduino_secrets.h"
-```
-Make sure to add arduino_secrets.h to your .gitignore file so your credentials are not accidentally committed to GitHub.
-`arduino_secrets.h` would look like this:
-```cpp
-  #define WIFI_SSID "your_wifi_name"
-  #define WIFI_PASS "your_wifi_password"
-  #define PLAYGROUND_API_KEY "your_api_key"
-  #define MQTT_USERNAME "your_mqtt_username"
-  #define MQTT_PASSWORD "your_mqtt_password"
+#define WIFI_SSID "your_wifi_name"
+#define WIFI_PASS "your_wifi_password"
+
+#define PLAYGROUND_API_KEY "your_api_key"
+
+#define MQTT_USERNAME "your_mqtt_username"
+#define MQTT_PASSWORD "your_mqtt_password"
 ```
 
-## Send observation via MQTT
-This example describes how to send measurement using Arduino UnoR4 via MQTT to a MQTT broker.
+Include it in your sketch:
+
 ```cpp
-#include <WiFiS3.h>
-#include <HydroServerClient.h>
 #include "arduino_secrets.h"
-
-const char *MQTT_BROKER = "test.mosquitto.org";   // public test broker
-
-WiFiClient wifiClient;
-HydroServerClient mqttClient(wifiClient, MQTT_BROKER);   // port defaults to 1883
-
-Observation temperature = {"temperature", "<datastream-uuid>", "temp-sensor-1"};
-
-void setup() {
-  Serial.begin(115200);
-// if your network doesn't need a password, do WiFi.begin(WIFI_SSID);
-  WiFi.begin(WIFI_SSID, WIFI_PASS);
-  while (WiFi.status() != WL_CONNECTED) delay(500);
-
-  syncRTCFromNTP();                      
-  // These are mainly used for topic generation. A single observation is posted at site/clientid/sensorid/observedproperty
-  mqttClient.setSiteCode("mysite");        
-  mqttClient.setClientID("logger01");  
-  mqttClient.setKeepAliveInterval(100);  
-  // this sets the last will message that every logger send under disgraceful shutdown of client  
-  mqttClient.setLastWill("offline");      
-  if (!mqttClient.connectToBroker()) {
-    Serial.print("MQTT connect failed, error: ");
-    Serial.println(mqttClient.getConnectionError());
-    while (true);
-  }
-}
-
-void loop() {
-  // `poll()` has to run on every pass through `loop()` for keeping connection alive
-  mqttClient.poll();                       
-
-  static unsigned long last = 0;
-  if (millis() - last > 30000) {
-    last = millis();
-    temperature.value = analogRead(A0) * 0.1;   // replace with a real reading
-    mqttClient.publishObservation(temperature, getISO8601Time());
-  }
-}
 ```
 
-## Send observation to HydroServer via HTTP
-This example describes how to send measurement using Arduino UnoR4 via HTTP to a running instance of HydroServer.
+Add `arduino_secrets.h` to `.gitignore` to prevent credentials from being committed to Github.
 
-`HydroServerHTTPClient` posts each observation to `/api/sensorthings/v1.1/Observations` on your HydroServer instance, with your API key in the `X-Api-Key` header. The full version is in `examples/UnoR4_Wifi/http_post_hydroserver`.
+Replace the example broker address, HydroServer hostname, datastream UUIDs, and site information with your own values before uploading.
 
-```cpp
-#include <WiFiS3.h>
-#include <HydroServerClient.h>
-#include "arduino_secrets.h"
+## Observations
 
-WiFiSSLClient sslClient;   // port 443 needs a TLS client
-HydroServerHTTPClient hsClient(sslClient, "playground.hydroserver.org", 443,
-                               PLAYGROUND_API_KEY);
+An `Observation` represents a sensor reading.
 
-Observation temperature = {"<datastream-uuid>"};
-
-void setup() {
-  Serial.begin(115200);
-// if your network doesn't need a password, do WiFi.begin(WIFI_SSID);
-  WiFi.begin(WIFI_SSID, WIFI_PASS);
-
-
-  while (WiFi.status() != WL_CONNECTED) delay(500);
-  syncRTCFromNTP();                     
-
-  // Catches a mistyped UUID or a key without access before deployment
-  if (!hsClient.isDatastreamAvailable(temperature.datastreamId)) {
-    Serial.println(hsClient.getLastResponseBody());
-  }
-}
-
-void loop() {
-  temperature.value = analogRead(A0) * 0.1;   // replace with a real reading
-  if (!hsClient.publishObservation(temperature, getISO8601Time())) {
-    Serial.println(hsClient.getLastResponseBody());
-  }
-  delay(60000);
-}
-```
-
-You can pass the API key to the constructor or set it later with `setApiKey()`.
-
-## Payload and other MQTT configuration
-### Observations
-
-An `Observation` holds one reading. Observed Property and sensorid are optional while using HydroServerHTTPClient because they are only used by HydroServerMQTTClient to create MQTT publish topic.
+For MQTT, initialize it with the observed property, datastream UUID, and sensor ID:
 
 ```cpp
-struct Observation {
-  const char *observedProperty;  // what is measured, e.g. "temperature"
-  const char *datastreamId;      // HydroServer datastream UUID
-  const char *sensorId;          // your name for the physical sensor
-  double value;                  // the reading (NAN until you set it)
+Observation temperature = {
+    "temperature",
+    "<datastream-uuid>",
+    "temp-sensor-1"
 };
+```
 
-// in the sketch you write
-Observation temperature = {"temperature", "<datastream-uuid>", "temp-sensor-1"};
-// For HTTP sketch
-Observation temperature = {"<datastream-uuid>"};
+For HTTP, only the datastream UUID is required:
+
+```cpp
+Observation temperature = {
+    "<datastream-uuid>"
+};
+```
+
+Set the measurement using:
+
+```cpp
 temperature.value = 21.7;
 ```
 
-Both clients turn it into this JSON:
+Each publishing call requires an ISO 8601 UTC timestamp, for example:
 
-```json
-{
-  "Datastream": { "@iot.id": "<datastreamId>" },
-  "result": 21.7,
-  "phenomenonTime": "2026-09-23T18:30:00Z"
+```text
+2026-09-23T18:30:00Z
+```
+
+The UNO R4 examples synchronize the clock using an NTP server. The Mayfly examples initialize the DS3231 clock using network time from the communication module.
+
+Use the `getISO8601Time()` function from the corresponding board example.
+
+## Sending over MQTT
+
+MQTT observations are published to topics following this structure:
+
+```text
+<siteCode>/<clientId>/<sensorId>/<observedProperty>
+```
+
+For example:
+
+```text
+mysite/logger01/temp-sensor-1/temperature
+```
+
+Configure the site code and client ID before connecting to the broker.
+
+```cpp
+WiFiClient wifiClient;
+
+HydroServerMQTTClient mqttClient(
+    wifiClient,
+    "test.mosquitto.org"
+);
+
+// In setup(), after connecting to Wi-Fi and setting the clock:
+
+mqttClient.setSiteCode("mysite");
+mqttClient.setClientID("logger01");
+mqttClient.setLastWill("offline");
+
+mqttClient.connectToBroker();
+
+// In loop():
+
+mqttClient.poll();
+
+temperature.value = 21.7;
+
+mqttClient.publishObservation(
+    temperature,
+    getISO8601Time()
+);
+```
+
+For brokers that requires authentication, provide the username and password when configuring the MQTT client.
+
+MQTT messages are published to the broker. A separate subscriber or integration is required to forward them to HydroServer.
+
+## Sending over HTTP
+
+HTTP observations are sent directly to the HydroServer SensorThings API.
+
+For HTTPS on the UNO R4 WiFi, use `WiFiSSLClient`:
+
+```cpp
+WiFiSSLClient sslClient;
+
+HydroServerHTTPClient hsClient(
+    sslClient,
+    "playground.hydroserver.org",
+    443,
+    PLAYGROUND_API_KEY
+);
+```
+
+Publish an observation using:
+
+```cpp
+temperature.value = 21.7;
+
+if (!hsClient.publishObservation(
+        temperature,
+        getISO8601Time())) {
+
+    Serial.println(hsClient.getLastResponseBody());
 }
 ```
 
-### Timestamps
+The HTTP client accepts a network client, HydroServer hostname, port, and API key.
 
-Every Arduino board keeps time differently. Pass the timestamp into each publish call as a UTC string in ISO 8601 format, like `2026-09-23T18:30:00Z`.
+For HTTP, use port `80`. For HTTPS, use port `443` and a TLS-capable network client.
 
-On the **Uno R4 WiFi**, set the on-board RTC from an NTP server. The `UnoR4_Wifi` examples have `syncRTCFromNTP()` and `getISO8601Time()` helpers you can copy.
-
-On the **Mayfly**, set the DS3231 clock with `rtc.setDateTime(modem.getNISTTime())`, then format it with the `getISO8601Time()` helper from the `mayfly_esp32` examples. If you use a ModularSensors logger, `Logger::formatDateTime_ISO8601(Logger::markedLocalUnixTime)` does the formatting for you.
-
-### MQTT topics
-
-Observations are published to `<siteCode>/<clientId>/<sensorId>/<observedProperty>`. If you set a last will message, it goes to `<siteCode>/<clientId>/lwt`.
-
-Because the site code and client ID are part of every topic, call `setSiteCode()` and `setClientID()` before connecting. Use your HydroServer site's code (see [managing site metadata](https://hydroserver.org/user-guides/how-to/managing-site-metadata.html#managing-site-metadata)). Topics are case-sensitive, so stick to lowercase IDs and property names.
-
-
-## Using the Mayfly modem wrappers
-
-On the Mayfly, the Wi-Fi Bee is controlled with AT commands over `Serial1`. See the example on how to work with your Mayfly and ESP32Bee. If you are not sure about the baud rate for Esp32, call `detectBaud()` function. The baud rate for XbeeS6B is always 9600.
+To check whether a datastream is accessible:
 
 ```cpp
-#include <HydroServerClient.h>
-#include <Sodaq_DS3231.h>
-#include <modems/ESP32Bee.h>   // or <modems/DigiXbeeS6B.h>
-#include "arduino_secrets.h"
+if (!hsClient.isDatastreamAvailable(
+        temperature.datastreamId)) {
 
-// Bee serial port and Bee power pin (18 on Mayfly v1.x)
-ESP32Bee modem(Serial1, 18);
-// ESP32Bee modem(Serial1, 18, Serial);   // also echoes AT traffic to Serial
-
-// createClient() allocates a new client, so call it once at global scope
-HydroServerMQTTClient mqttClient(*modem.createClient(), "broker.example.org");
-
-void setup() {
-  Serial1.begin(57600);                   // ESP32 Bee: 57600 baud; XBee S6B: 9600
-  modem.powerUp();
-  delay(1000);
-  modem.connectToInternet(WIFI_SSID, WIFI_PASS);
-
-  rtc.begin();
-  rtc.setDateTime(modem.getNISTTime());   // sets the Mayfly's DS3231 clock (UTC)
-
-  modem.enablePassiveReceiveMode();              // required on the ESP32 before MQTT
-  // ...then set up and connect mqttClient as in the MQTT quick start
+    Serial.println(hsClient.getLastResponseBody());
 }
 ```
 
-For HTTPS on the ESP32, use `*modem.createSecureClient()` and call `modem.extraSetupForHTTPS(host, port)` instead of `enablePassiveReceiveMode()`.
+## Wi-Fi modules for the Mayfly
 
-The XBee S6B can't do TLS, so use plain MQTT or HTTP with it.
+The Mayfly requires an ESP32 Bee or Digi XBee S6B communication module for Internet Connection.
 
-## SDI-12 sensor drivers for the Mayfly
+### ESP32 Bee
 
-`extras/sensors/` has [ModularSensors](https://github.com/EnviroDIY/ModularSensors) drivers for two SDI-12 sensors: FTS DTS-12 turbidity sensor (`DTS12.h`, `DTS12.cpp`) and the Campbell Scientific CS451 pressure transducer (`CS451.h`, `CS451.cpp`).
+Supports HTTP, HTTPS, and MQTT.
 
-They aren't compiled with this library, because they're built on ModularSensors' own sensor classes. To use them, copy the files into `ModularSensors/src/sensors/`, and include them in your sketch as shown below:
+The baud rate varies between modules. Use `detectBaud()` to identify the correct rate.
 
-```cpp
-#include <sensors/DTS12.h>
-#include <sensors/CS451.h>
+See `examples/mayfly_esp32` for complete sketches.
+
+### Digi XBee S6B
+
+Supports HTTP and MQTT, but not HTTPS.
+
+The default baud rate is 9600.
+
+See `examples/mayfly_xbee` for complete sketches.
+
+## CS451 and DTS12 sensors
+
+Drivers for the Campbell Scientific CS451 and FTS DTS-12 SDI-12 sensors are provided in `extras/sensors`.
+
+Before compiling their examples, copy the driver files into:
+
+```text
+ModularSensors/src/sensors/
 ```
 
-Go to `extras/sensors/README.md` to install and use these sensor drivers.
+The required files are:
+
+- `CS451.h`
+- `CS451.cpp`
+- `DTS12.h`
+- `DTS12.cpp`
+
+See [`extras/sensors/README.md`](extras/sensors/README.md) for additional instructions.
+
+## License
+
+See [LICENSE](LICENSE).
